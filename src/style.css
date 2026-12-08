@@ -17,7 +17,8 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { display: flex; flex-direction: column; overflow: hidden; font-size: 13px; }
+body { overflow: hidden; font-size: 13px; }
+#root { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 
 button, select, input { font: inherit; color: inherit; }
 button {

@@ -1,6 +1,6 @@
 # Agent FSM Simulator
 
-A browser game that makes orchestrator/subagent behavior visible: every agent is a finite state machine, and you watch context fill up, compactions, delegation waves, loops and failures in real time.
+A web app (React + TypeScript, Vite) that makes orchestrator/subagent behavior visible: every agent is a finite state machine, and you watch context fill up, compactions, delegation waves, loops and failures in real time.
 
 The UI is bilingual (English / Español): use the **ES / EN** button in the top bar. The choice is remembered in the browser.
 
@@ -86,8 +86,10 @@ src/
     scenarios.ts   missions, naive setups, challenges
     benchmark.ts   multi-seed runs
     harness.ts     harness-profile schema, validation, loadout mapping
-  ui/              canvas views + DOM panels
-    i18n.ts        English / Spanish dictionary
+  app/             React UI (components, hooks); the engine stays framework-free
+    useSimulation.ts  owns the Simulation and its clock; re-renders panels ~8×/s
+    components/       top bar, left cards, stage, chart, log, FSM panel, inspector, modals
+  ui/              canvas renderers (agent tree, FSM diagram, context chart) + i18n dictionary
 scripts/
   scan-harness.mjs local harness scanner (Node, no dependencies)
 ```

@@ -7,63 +7,7 @@
     <meta name="claude:search" content="An interactive simulation game where AI coding agents run as finite state machines. Pick a mission and a model, tune skills, MCP servers, hooks, delegation and compaction, then watch orchestrators spawn subagents, context rings fill, loops and overflows happen in real time. Dark canvas dashboard with a live state-machine diagram, context timeline, event log and a multi-model benchmark table." />
   </head>
   <body>
-    <header class="topbar">
-      <div class="brand">
-        <span class="logo">◉→◉</span>
-        <div>
-          <h1>Agent FSM Simulator</h1>
-          <p data-i18n="app.subtitle"></p>
-        </div>
-      </div>
-      <div class="controls">
-        <label><span data-i18n="ctl.scenario"></span> <select id="scenario"></select></label>
-        <label><span data-i18n="ctl.orch"></span> <select id="orch-model"></select></label>
-        <label><span data-i18n="ctl.sub"></span> <select id="sub-model"></select></label>
-        <div class="btn-group">
-          <button id="play" class="primary" title="Space">▶ Play</button>
-          <button id="step" title="S" data-i18n="ctl.step"></button>
-          <button id="reset" title="R" data-i18n="ctl.reset"></button>
-          <button id="reseed" data-i18n-title="ctl.reseed">🎲</button>
-        </div>
-        <label><span data-i18n="ctl.speed"></span> <select id="speed"></select></label>
-        <button id="bench" data-i18n="ctl.bench"></button>
-        <button id="help">?</button>
-        <button id="lang" data-i18n="lang.switch" data-i18n-title="lang.title"></button>
-      </div>
-    </header>
-
-    <main class="layout">
-      <aside class="left panel" id="left"></aside>
-
-      <section class="center">
-        <div class="stats" id="stats"></div>
-        <div class="stage">
-          <canvas id="tree"></canvas>
-          <div class="stage-hint" data-i18n="stage.hint"></div>
-        </div>
-        <div class="bottom">
-          <div class="chart-wrap">
-            <div class="section-title"><span data-i18n="chart.title"></span> <span class="muted" data-i18n="chart.sub"></span></div>
-            <canvas id="chart"></canvas>
-          </div>
-          <div class="log-wrap">
-            <div class="section-title">
-              <span data-i18n="log.title"></span>
-              <label class="inline"><input type="checkbox" id="log-filter" /> <span data-i18n="log.filter"></span></label>
-            </div>
-            <ol id="log"></ol>
-          </div>
-        </div>
-      </section>
-
-      <aside class="right panel">
-        <div class="section-title"><span data-i18n="fsm.title"></span> <span class="muted" id="fsm-agent"></span></div>
-        <canvas id="fsm"></canvas>
-        <div id="inspector"></div>
-      </aside>
-    </main>
-
-    <div class="modal hidden" id="modal"><div class="modal-card" id="modal-card"></div></div>
-    <script type="module" src="/src/ui/main.ts"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>
