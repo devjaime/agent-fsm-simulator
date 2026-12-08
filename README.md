@@ -1,119 +1,192 @@
+<div align="center">
+
 # Agent FSM Simulator
 
-A web app (React + TypeScript, Vite) that makes orchestrator/subagent behavior visible: every agent is a finite state machine, and you watch context fill up, compactions, delegation waves, loops and failures in real time.
+**Watch AI coding agents, subagents and 1000-agent fleets run as finite state machines.**
 
-The UI is bilingual (English / Español): use the **ES / EN** button in the top bar. The choice is remembered in the browser.
+See context fill up, delegation waves, compactions, loops, rate limits and cost, in real time and in your browser.
 
-## Run
+[![Live demo](https://img.shields.io/badge/demo-agent--fsm--simulator.vercel.app-000?logo=vercel)](https://agent-fsm-simulator.vercel.app)
+[![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
+[![Tested with Vitest](https://img.shields.io/badge/tested%20with-Vitest-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev)
+
+[**Try it live →**](https://agent-fsm-simulator.vercel.app) · [**▶ Watch the 80-second tour**](docs/demo.mp4)
+
+<img src="docs/screenshot-solo.png" alt="An Opus orchestrator delegating a research task to four Sonnet subagents, with each agent's context ring, the state-machine diagram and the context timeline" width="100%" />
+
+</div>
+
+## Why
+
+Agent harnesses (Claude Code, OpenCode, Codex CLI and others) hide most of what decides cost and success: how much context every turn re-reads, what a subagent brief costs, when compaction kicks in, why a model loops, and what breaks when you run hundreds of agents at once.
+
+This simulator makes that visible. Every agent is a finite state machine that can only move along declared transitions, and every number on screen comes from a deterministic, seeded engine you can replay.
+
+## Features
+
+- **10 missions** built on real situations, each starting from a *naive harness*: the classic mistake for that case.
+- **Live state machines.** An agent tree with context rings, a transition diagram, a context timeline and an event log.
+- **Fleet mode** with up to 1000 delegated agents working off a database task table, with leases, retries, rate limits and checks.
+- **14 model profiles** from Anthropic, OpenAI, Google and Chinese labs, each tagged official, reported or hypothetical. You can edit them in the *Model lab*.
+- **Import your own harness.** A local scanner reads your Claude Code, OpenCode or Codex setup. Nothing leaves your machine.
+- **Benchmark** runs the same mission over many seeds for every model.
+- **English and Spanish**, switchable at any time.
+- **Runs fully in the browser**, as a static site: no backend, no API keys.
+
+## Quick start
+
+Requires Node.js 22 or newer.
 
 ```bash
+git clone https://github.com/devjaime/agent-fsm-simulator.git
+cd agent-fsm-simulator
 npm install
-npm run dev     # http://localhost:5173
-npm test        # engine, import and scanner tests
-npm run build   # static bundle in dist/
-npm run scan    # snapshot your local agent harness (see below)
+npm run dev
 ```
+
+Then open http://localhost:5173.
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm test` | Run the engine, import and scanner tests |
+| `npm run build` | Type-check and build the static site into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run scan` | Snapshot your local agent harness into `harness-profile.json` |
+
+## How to play
+
+1. **Pick a mission** and the models for the orchestrator and its subagents.
+2. **Tune the loadout and the harness.** The loadout covers skills, MCP servers, plugins, subagent definitions, commands and hooks. The harness covers delegation policy, auto-compaction, prompt caching, tool search, the turn limit and the budget.
+3. **Press Play.** Click any agent to inspect it.
+4. **Earn up to three stars:** one for finishing, one for staying under the cost goal, one for staying under the time goal.
+5. **Run Benchmark** to compare every model on the same mission.
+
+Keyboard: `Space` play/pause · `S` step · `R` reset · `Esc` close dialogs.
+
+### Single-agent missions
+
+| # | Mission | What it teaches |
+|---|---|---|
+| 1 | Quick fix | Small, understood tasks don't need subagents: a brief plus a cold start costs more. |
+| 2 | Multi-module feature | Independent units with disjoint files parallelize well; only summaries return. |
+| 3 | Research fan-out | Reading-heavy work belongs in subagents: pages land in *their* context. |
+| 4 | Log bomb | One huge tool result can end a run, or tax every later turn. |
+| 5 | Flaky loop trap | Without a loop guard, models retry the same failing fix. |
+| 6 | MCP overload | 30 MCP servers ≈ 130k tokens of tool schemas re-sent every turn. |
+| 7 | Migration marathon | Long-horizon work needs delegation, compaction and a sane turn limit together. |
+
+## Fleet mode
+
+<img src="docs/screenshot-fleet.png" alt="Fleet mode: a grid of 1000 database rows colored by status, the row's state machine, its history and the task table chart" width="100%" />
+
+Fleet missions model hundreds of delegated agents working off a task table in a database. They are inspired by the release-triggered fuzzing agents in Lauren Tan's talk *[All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g)* (AI Engineer). The talk's ideas behind them: "one correction, one check", and a ~0.5% revert rate at scale.
+
+| Concept | In the simulator |
+|---|---|
+| Task table | Each row has its own FSM: `pending → claimed → checking → merged / reverted / dead`. |
+| Dispatcher | A code queue (`SKIP LOCKED`), or an LLM that reads every report into its context and can overflow. |
+| Claims | Atomic `UPDATE … RETURNING`, or a racy read-then-update that duplicates work. |
+| Leases | Crashed agents strand rows unless a lease and heartbeat return them to the queue. |
+| Retries | Max attempts, then dead letter. Unlimited retries let poison rows burn budget. |
+| Rate limits | Provider tokens per minute; cache reads don't count. Naive 429 retries get the fleet blocked, backoff doesn't. |
+| Checks | A recurring mistake handled by nothing, a prose rule in every prompt, or a deterministic lint rule. CI catches most bugs. |
+| Reverts | Escaped bugs and mistakes are reverted after merge; each mission caps the revert rate. |
+
+| # | Mission | Rows | Goals | Naive setup |
+|---|---|---|---|---|
+| 8 | Release fuzz swarm | 300 | ≥85% delivered, ≤$60, ≤5% reverts | No backoff, no checks |
+| 9 | One correction, one check | 200 | ≥90% delivered, ≤$30, ≤2% reverts | Prose rule instead of a lint rule |
+| 10 | 1000 tasks in the database | 1000 | ≥95% delivered, ≤$150, ≤3% reverts | LLM dispatcher, racy claims, no lease, unlimited retries, no backoff |
 
 ## Simulate your own harness
 
-`npm run scan` reads your local Claude Code, OpenCode and Codex CLI configuration and writes `harness-profile.json`. In the simulator, use **My harness → Import my harness** (or drop the file on the card) to run every mission with your real setup.
+`npm run scan` reads your local agent configuration and writes `harness-profile.json`. In the app, use **My harness → Import my harness** or drop the file on the card. Every mission then runs with your real setup: the loadout sliders lock to the measured counts, and the startup-context breakdown uses the measured sizes.
 
 | Harness | What is read |
 |---|---|
-| Claude Code | `~/.claude/CLAUDE.md`, project `CLAUDE.md`, `skills/*/SKILL.md`, `agents/*.md`, `commands/**/*.md` (user + project), `settings.json` hooks and enabled plugins (with their skills/agents/commands/MCP), MCP servers from `~/.claude.json` and `.mcp.json` |
-| OpenCode | `~/.config/opencode/opencode.json(c)` (mcp, agent, command, plugin), skill/agent/command folders, `AGENTS.md` |
+| Claude Code | `CLAUDE.md` (user and project), `skills/*/SKILL.md`, `agents/*.md`, `commands/**/*.md`, `settings.json` hooks and enabled plugins, MCP servers from `~/.claude.json` and `.mcp.json` |
+| OpenCode | `opencode.json(c)` (mcp, agent, command, plugin), skill, agent and command folders, `AGENTS.md` |
 | Codex CLI | `~/.codex/config.toml` (`[mcp_servers.*]`, `notify`), `AGENTS.md`, `prompts/*.md`, skills |
 
 Options: `--project <dir>` (default: current folder), `--home <dir>`, `--out <file>`, `--stdout`.
 
-**Privacy:** the profile holds names, counts and token estimates only (≈ characters / 4; for skills only the frontmatter metadata counts, as progressive disclosure loads it). It never stores file contents, env values, commands, URLs or absolute paths. The file is git-ignored, and the simulator reads it locally in the browser: nothing is uploaded.
+> **Privacy.** The profile holds names, counts and token estimates only (≈ characters / 4). It never stores file contents, environment values, commands, URLs or absolute paths. The file is git-ignored, and the app reads it locally in the browser: nothing is uploaded.
 
-With a profile loaded, the loadout sliders are locked to the measured counts and the startup-context breakdown uses the measured sizes. **Back to sliders** returns to manual mode.
-
-Calibration matrix (naive vs tuned harness, per model):
-
-```bash
-CALIBRATE=1 MODELS=opus,sonnet,haiku,deepseek npx vitest run src/domain/calibrate.test.ts --silent=false
-```
-
-## How to play
-
-1. Pick a **mission** (scenario). Each one starts with a *naive harness*, the classic mistake for that situation.
-2. Tune the **loadout** (skills, MCP servers, plugins, subagent definitions, commands, mods, hooks) and the **harness** (delegation policy, auto-compaction, prompt caching, tool search, turn limit, budget).
-3. Press Play and watch it. Earn ★ for finishing, ★ for staying under the cost goal, ★ for staying under the time goal.
-4. **Benchmark** runs the same mission over 20 seeds for every model profile.
-
-## What it models
+## What the engine models
 
 | Concept | In the simulator |
 |---|---|
-| Agent lifecycle | One FSM shared by every agent (`src/domain/fsm.ts`). The engine can only move along declared transitions. |
+| Agent lifecycle | One FSM shared by every agent. The engine can only move along declared transitions. |
 | Context re-read per turn | Each model call bills the full context (startup + history) as input. |
-| Startup cost of components | Tool schemas, skill metadata, plugins, CLAUDE.md (`src/domain/catalog.ts`). |
-| Subagents | Fresh context + ~1.5k brief; only a ~2k summary returns. They cannot spawn subagents. |
-| Compaction | History → ~10%, resets the cache, may lose a detail. |
+| Startup cost | Tool schemas, skill metadata, plugins and `CLAUDE.md` are paid on every turn. |
+| Subagents | Fresh context plus a ~1.5k brief; only a ~2k summary returns. They cannot spawn subagents. |
+| Compaction | History shrinks to ~10%, the cache resets, and a detail may be lost. |
 | Context rot | Tool success drops past each model's *quality horizon*. |
-| Tool overload | Selection degrades past each model's *tool capacity*. |
-| Loops | 3 identical failures → `Looping`; escape depends on loop tendency or a loop-guard hook. |
+| Tool overload | Tool selection degrades past each model's *tool capacity*. |
+| Loops | Three identical failures move an agent to `Looping`. Escaping depends on the model's loop tendency or a loop-guard hook. |
 
-## Fleet mode (missions 8–10)
+Runs are deterministic: the same seed and configuration always produce the same run. A 1000-agent fleet run takes about 20 ms in TypeScript.
 
-Fleet missions model hundreds of delegated agents working off a task table in a database, inspired by the Grok Bot talk ([AI Engineer](https://www.youtube.com/watch?v=O_zcc6Xl12g)): release-triggered fuzzing, "one correction, one check", ~0.5% revert rate.
+## About the numbers
 
-| Concept | In the simulator |
-|---|---|
-| Task table | Each row has its own FSM: `pending → claimed → checking → merged / reverted / dead` (`src/domain/fleet.ts`). |
-| Dispatcher | Code queue (`SKIP LOCKED`) or an LLM that reads every report into its context and can overflow. |
-| Claims | Atomic `UPDATE … RETURNING` vs racy read-then-update (duplicate work). |
-| Leases | Crashed agents strand rows unless a lease + heartbeat returns them to the queue. |
-| Retries | Max attempts, then dead letter; unlimited retries let poison rows burn budget. |
-| Rate limits | Provider tokens/minute; cache reads don't count. Naive 429 retries get the fleet blocked; backoff doesn't. |
-| Checks | A recurring mistake handled by nothing, a prose rule in every prompt, or a lint rule (one correction, one check). CI catches most bugs. |
-| Reverts | Escaped bugs and mistakes get reverted after merge; the goal caps the revert rate. |
-
-| Mission | Rows | Goals | Naive setup |
-|---|---|---|---|
-| Release fuzz swarm | 300 | ≥85% delivered, ≤$60, ≤5% reverts | no backoff, no checks |
-| One correction, one check | 200 | ≥90% delivered, ≤$30, ≤2% reverts | prose rule instead of a lint rule |
-| 1000 tasks in the database | 1000 | ≥95% delivered, ≤$150, ≤3% reverts | LLM dispatcher, racy claims, no lease, unlimited retries, no backoff |
-
-Click a cell in the grid to inspect its row history and its latest agent. A 1000-agent run takes ~20 ms in TypeScript, so the engine doesn't need Rust/WASM yet.
-
-## Honesty note on the numbers
-
-Each profile is tagged *official*, *reported* or *hypothetical*.
+Each model profile is tagged *official*, *reported* or *hypothetical*.
 
 | Family | Models | Source |
 |---|---|---|
-| Anthropic | Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 | [Claude models overview](https://platform.claude.com/docs/en/about-claude/models) — official |
-| OpenAI | GPT-6.2 Astra, GPT-6.2 Sol | [OpenAI models](https://developers.openai.com/api/docs/models) — reported |
-| Google | Gemini 3.1 Pro, Gemini 3.8 Flash | [Gemini API pricing (aggregator)](https://www.morphllm.com/gemini-api-pricing) — reported; 1M vs 2M context is disputed |
-| Chinese labs | GLM 5.4, Kimi K3.1 Pro, Qwen 3.8 Max, DeepSeek V4.1 Flash, MiniMax M3 | [Z.ai pricing](https://docs.z.ai/guides/overview/pricing), [devtk.ai](https://devtk.ai/en/blog/chinese-ai-models-api-pricing-2026/), [convika.com](https://convika.com/guides/chinese-ai-models/) — reported |
-| Teaching | Small 128K | hypothetical, to show overflow |
+| Anthropic | Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 | [Claude models overview](https://platform.claude.com/docs/en/about-claude/models) (official) |
+| OpenAI | GPT-6.2 Astra, GPT-6.2 Sol | [OpenAI models](https://developers.openai.com/api/docs/models) (reported) |
+| Google | Gemini 3.1 Pro, Gemini 3.8 Flash | [Gemini API pricing](https://www.morphllm.com/gemini-api-pricing), an aggregator (reported; 1M vs 2M context is disputed) |
+| Chinese labs | GLM 5.4, Kimi K3.1 Pro, Qwen 3.8 Max, DeepSeek V4.1 Flash, MiniMax M3 | [Z.ai pricing](https://docs.z.ai/guides/overview/pricing), [devtk.ai](https://devtk.ai/en/blog/chinese-ai-models-api-pricing-2026/), [convika.com](https://convika.com/guides/chinese-ai-models/) (reported) |
+| Teaching | Small 128K | Hypothetical, to show overflow |
 
-- OpenAI and Gemini profiles include their long-context price tier (higher price per token above a prompt size).
-- Every non-official number can be edited in the *Model lab*. Check the vendor docs before drawing conclusions.
+- OpenAI and Gemini profiles include their long-context price tier.
 - Reliability, loop tendency, brief quality, speed, quality horizon and tool capacity are **game assumptions** chosen to show the dynamics. They are not benchmark results.
+- Every non-official number can be edited in the *Model lab*. Check vendor documentation before drawing conclusions.
 
-Component categories follow [claude-code-templates](https://github.com/davila7/claude-code-templates) / [aitmpl.com](https://www.aitmpl.com/).
+## Architecture
 
-## Layout
+The engine is pure TypeScript with no DOM or framework dependency. React only renders it, and canvases redraw on every animation frame.
 
 ```
 src/
-  domain/          pure simulation, no DOM (tested)
-    fsm.ts         states + transitions
-    engine.ts      tick-based simulation
-    models.ts      model profiles
-    catalog.ts     loadout components, harness settings, token costs
-    scenarios.ts   missions, naive setups, challenges
-    fleet.ts       fleet mode: task table, dispatcher, leases, rate limits, fleet missions
-    benchmark.ts   multi-seed runs
-    harness.ts     harness-profile schema, validation, loadout mapping
-  app/             React UI (components, hooks); the engine stays framework-free
-    useSimulation.ts  drives any run (solo or fleet) on its clock; re-renders panels ~8×/s
-    components/       top bar, left cards, stage, chart, log, FSM panel, inspector, modals
-  ui/              canvas renderers (agent tree, fleet grid, FSM diagram, charts) + i18n dictionary
+  domain/              simulation engine (pure, tested)
+    fsm.ts             agent states and transitions
+    engine.ts          tick-based single-agent simulation
+    fleet.ts           fleet mode: task table, dispatcher, leases, rate limits
+    models.ts          model profiles
+    catalog.ts         loadout components, harness settings, token costs
+    scenarios.ts       missions, naive setups, challenges
+    benchmark.ts       multi-seed runs
+    harness.ts         harness-profile schema, validation, loadout mapping
+  app/                 React UI
+    useSimulation.ts   drives a run on its clock; panels re-render ~8×/s
+    components/        top bar, cards, stage, charts, log, inspectors, modals
+  ui/                  canvas renderers (agent tree, fleet grid, FSM diagram, charts) and i18n
 scripts/
-  scan-harness.mjs local harness scanner (Node, no dependencies)
+  scan-harness.mjs     local harness scanner (Node, no dependencies)
 ```
+
+## Deployment
+
+The app builds to a static site, so any static host works. The live demo runs on Vercel, which auto-detects Vite. To deploy your own copy:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/devjaime/agent-fsm-simulator)
+
+## Contributing
+
+Issues and pull requests are welcome. Before opening a PR:
+
+```bash
+npm test
+npm run build
+```
+
+New engine behavior should come with a test in `src/domain/`. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org).
+
+## Acknowledgements
+
+- Component categories follow [claude-code-templates](https://github.com/davila7/claude-code-templates) / [aitmpl.com](https://www.aitmpl.com/).
+- The fleet scenarios are inspired by Lauren Tan's *All Code Is Slop (Except Mine)* talk at AI Engineer.
