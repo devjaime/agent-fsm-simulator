@@ -115,6 +115,13 @@ export const DEFAULT_MODELS: readonly ModelProfile[] = [
     speed: 85, latency: 2, reliability: 0.92, loopTendency: 0.06, delegationSkill: 0.9,
     qualityHorizon: 400_000, toolCapacity: 120, specs: "official", source: GEMINI4,
   },
+  {
+    // Default general-purpose model: "cutting-edge intelligence to everyone, with speed and efficiency"; speed "Fast".
+    id: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen", short: "Gemini 4 Hydrogen", vendor: "Google", family: "google",
+    contextWindow: 1_048_576, maxOutput: 65_536, priceIn: 1.5, priceOut: 7.5,
+    speed: 160, latency: 1.2, reliability: 0.88, loopTendency: 0.09, delegationSkill: 0.84,
+    qualityHorizon: 300_000, toolCapacity: 90, specs: "official", source: GEMINI4,
+  },
   // ---- Google (reported)
   {
     id: "gemini-3-1-pro", name: "Gemini 3.1 Pro", short: "Gemini 3.1 Pro", vendor: "Google", family: "google",

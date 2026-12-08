@@ -111,6 +111,7 @@ describe("Gemini 4 profiles", () => {
   it.each([
     ["gemini-4-carbon", 4, 20],
     ["gemini-4-neon", 3, 15],
+    ["gemini-4-hydrogen", 1.5, 7.5],
   ])("%s carries Google's official prices and 1M context", (id, priceIn, priceOut) => {
     const m = findModel(models, id);
     expect(m).toMatchObject({ family: "google", specs: "official", priceIn, priceOut, contextWindow: 1_048_576, maxOutput: 65_536 });
