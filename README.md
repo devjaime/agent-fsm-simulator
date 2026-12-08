@@ -56,6 +56,7 @@ Then open http://localhost:5173.
 | `npm run build` | Type-check and build the static site into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run scan` | Snapshot your local agent harness into `harness-profile.json` |
+| `npm run record` | Re-record the tour video and fleet screenshot in `docs/` |
 
 ## How to play
 
@@ -168,7 +169,19 @@ src/
   ui/                  canvas renderers (agent tree, fleet grid, FSM diagram, charts) and i18n
 scripts/
   scan-harness.mjs     local harness scanner (Node, no dependencies)
+  record-demo.mjs      records docs/demo.mp4 and docs/screenshot-fleet.png (Playwright)
 ```
+
+## Recording the demo
+
+`npm run record` replays a scripted tour of every feature with Playwright and writes `docs/demo.mp4` and `docs/screenshot-fleet.png`. It uses your installed Google Chrome, so no browser download is needed, and `ffmpeg` to encode the MP4.
+
+```bash
+npm run record                                  # against the live site
+npm run record -- --url http://localhost:5173   # against your dev server
+```
+
+Without Chrome, run `npx playwright install chromium` and add `--channel chromium`.
 
 ## Deployment
 

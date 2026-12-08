@@ -10,13 +10,15 @@
     "preview": "vite preview",
     "test": "vitest run",
     "calibrate": "vitest run src/domain/calibrate.test.ts",
-    "scan": "node scripts/scan-harness.mjs"
+    "scan": "node scripts/scan-harness.mjs",
+    "record": "node scripts/record-demo.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "playwright": "^1.65.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
