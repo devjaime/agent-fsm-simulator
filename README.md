@@ -13,7 +13,7 @@ See context fill up, delegation waves, compactions, loops, rate limits and cost,
 [![Tested with Vitest](https://img.shields.io/badge/tested%20with-Vitest-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
-[**Try it live →**](https://agent-fsm-simulator.vercel.app) · [**▶ Watch the 80-second tour**](docs/demo.mp4)
+[**Try it live →**](https://agent-fsm-simulator.vercel.app) · [**▶ Watch the 90-second tour**](docs/demo.mp4) (Spanish UI)
 
 <img src="docs/screenshot-solo.png" alt="An Opus orchestrator delegating a research task to four Sonnet subagents, with each agent's context ring, the state-machine diagram and the context timeline" width="100%" />
 
@@ -178,7 +178,8 @@ scripts/
 `npm run record` replays a scripted tour of every feature with Playwright and writes `docs/demo.mp4` and `docs/screenshot-fleet.png`. It uses your installed Google Chrome, so no browser download is needed, and `ffmpeg` to encode the MP4.
 
 ```bash
-npm run record                                  # against the live site
+npm run record                                  # Spanish tour against the live site
+npm run record -- --lang en                     # English UI and captions
 npm run record -- --url http://localhost:5173   # against your dev server
 ```
 
