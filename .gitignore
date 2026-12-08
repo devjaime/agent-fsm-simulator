@@ -5,3 +5,5 @@ harness-profile.json
 .DS_Store
 ._*
 .claude/settings.local.json
+.atl/
+.vercel
