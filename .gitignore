@@ -1,0 +1,7 @@
+node_modules
+dist
+.codegraph
+harness-profile.json
+.DS_Store
+._*
+.claude/settings.local.json
