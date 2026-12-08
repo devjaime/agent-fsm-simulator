@@ -13,7 +13,7 @@ See context fill up, delegation waves, compactions, loops, rate limits and cost,
 [![Tested with Vitest](https://img.shields.io/badge/tested%20with-Vitest-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
-[**Try it live →**](https://agent-fsm-simulator.vercel.app) · [**▶ Watch the 90-second tour**](docs/demo.mp4) (Spanish UI)
+[**Try it live →**](https://agent-fsm-simulator.vercel.app) · [**▶ Watch the 100-second tour**](docs/demo.mp4) (Spanish UI)
 
 <img src="docs/screenshot-solo.png" alt="An Opus orchestrator delegating a research task to four Sonnet subagents, with each agent's context ring, the state-machine diagram and the context timeline" width="100%" />
 
