@@ -60,7 +60,7 @@ export type EventKind = "info" | "tool" | "ok" | "warn" | "error" | "delegate" |
 
 export type Params = Record<string, string | number>;
 
-export type FailCode = "turn_limit" | "overflow" | "budget" | "unsafe" | "parent_stopped" | "time_limit";
+export type FailCode = "turn_limit" | "overflow" | "budget" | "unsafe" | "parent_stopped" | "time_limit" | "crashed" | "stuck" | "low_delivery";
 
 export interface FailReason {
   code: FailCode;
