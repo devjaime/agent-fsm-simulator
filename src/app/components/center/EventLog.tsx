@@ -6,14 +6,15 @@ const MAX_ROWS = 150;
 
 interface Props {
   events: readonly SimEvent[];
-  agentId: string;
+  /** Which events belong to the current selection (used when "selected only" is on). */
+  belongs: (e: SimEvent) => boolean;
   onlySelected: boolean;
   onToggle: (v: boolean) => void;
 }
 
-export function EventLog({ events, agentId, onlySelected, onToggle }: Props) {
+export function EventLog({ events, belongs, onlySelected, onToggle }: Props) {
   const { t } = useI18n();
-  const rows = (onlySelected ? events.filter((e) => e.agentId === agentId) : events).slice(-MAX_ROWS).reverse();
+  const rows = (onlySelected ? events.filter(belongs) : events).slice(-MAX_ROWS).reverse();
   const total = events.length;
   return (
     <div className="log-wrap">

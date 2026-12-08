@@ -131,7 +131,7 @@ export function HelpView({ onClose }: { onClose: () => void }) {
     <>
       <h2>{t("help.title")}</h2>
       <div className="help">
-        {["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"].map((k) => (
+        {["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9"].map((k) => (
           <Html key={k} as="p" html={th(`help.${k}`)} />
         ))}
         <Html as="p" className="muted small" html={th("help.keys")} />

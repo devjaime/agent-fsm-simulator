@@ -56,6 +56,29 @@ CALIBRATE=1 MODELS=opus,sonnet,haiku,deepseek npx vitest run src/domain/calibrat
 | Tool overload | Selection degrades past each model's *tool capacity*. |
 | Loops | 3 identical failures → `Looping`; escape depends on loop tendency or a loop-guard hook. |
 
+## Fleet mode (missions 8–10)
+
+Fleet missions model hundreds of delegated agents working off a task table in a database, inspired by the Grok Bot talk ([AI Engineer](https://www.youtube.com/watch?v=O_zcc6Xl12g)): release-triggered fuzzing, "one correction, one check", ~0.5% revert rate.
+
+| Concept | In the simulator |
+|---|---|
+| Task table | Each row has its own FSM: `pending → claimed → checking → merged / reverted / dead` (`src/domain/fleet.ts`). |
+| Dispatcher | Code queue (`SKIP LOCKED`) or an LLM that reads every report into its context and can overflow. |
+| Claims | Atomic `UPDATE … RETURNING` vs racy read-then-update (duplicate work). |
+| Leases | Crashed agents strand rows unless a lease + heartbeat returns them to the queue. |
+| Retries | Max attempts, then dead letter; unlimited retries let poison rows burn budget. |
+| Rate limits | Provider tokens/minute; cache reads don't count. Naive 429 retries get the fleet blocked; backoff doesn't. |
+| Checks | A recurring mistake handled by nothing, a prose rule in every prompt, or a lint rule (one correction, one check). CI catches most bugs. |
+| Reverts | Escaped bugs and mistakes get reverted after merge; the goal caps the revert rate. |
+
+| Mission | Rows | Goals | Naive setup |
+|---|---|---|---|
+| Release fuzz swarm | 300 | ≥85% delivered, ≤$60, ≤5% reverts | no backoff, no checks |
+| One correction, one check | 200 | ≥90% delivered, ≤$30, ≤2% reverts | prose rule instead of a lint rule |
+| 1000 tasks in the database | 1000 | ≥95% delivered, ≤$150, ≤3% reverts | LLM dispatcher, racy claims, no lease, unlimited retries, no backoff |
+
+Click a cell in the grid to inspect its row history and its latest agent. A 1000-agent run takes ~20 ms in TypeScript, so the engine doesn't need Rust/WASM yet.
+
 ## Honesty note on the numbers
 
 Each profile is tagged *official*, *reported* or *hypothetical*.
@@ -84,12 +107,13 @@ src/
     models.ts      model profiles
     catalog.ts     loadout components, harness settings, token costs
     scenarios.ts   missions, naive setups, challenges
+    fleet.ts       fleet mode: task table, dispatcher, leases, rate limits, fleet missions
     benchmark.ts   multi-seed runs
     harness.ts     harness-profile schema, validation, loadout mapping
   app/             React UI (components, hooks); the engine stays framework-free
-    useSimulation.ts  owns the Simulation and its clock; re-renders panels ~8×/s
+    useSimulation.ts  drives any run (solo or fleet) on its clock; re-renders panels ~8×/s
     components/       top bar, left cards, stage, chart, log, FSM panel, inspector, modals
-  ui/              canvas renderers (agent tree, FSM diagram, context chart) + i18n dictionary
+  ui/              canvas renderers (agent tree, fleet grid, FSM diagram, charts) + i18n dictionary
 scripts/
   scan-harness.mjs local harness scanner (Node, no dependencies)
 ```

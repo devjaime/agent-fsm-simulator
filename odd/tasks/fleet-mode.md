@@ -21,8 +21,8 @@ Branch: feat/react-ui · Delivery: ask-on-risk · Test runner: vitest.
 | T1 | S1, S2 | inline | done (RED: module missing → GREEN 9/9) | see L4 |
 | T2 | S3 | inline | done (calibrated, L5) | see L4 |
 | T3 | S1–S3 tests | inline | done (25 passed) | see L4 |
-| T4 | S4 | inline | pending | |
-| T5 | S5 | inline | pending | |
+| T4 | S4 | inline | done (tsc, 25 tests, build, browser EN/ES) | see L7 |
+| T5 | S5 | inline | done (L6) | see L7 |
 
 ## Log
 
@@ -32,3 +32,4 @@ Branch: feat/react-ui · Delivery: ask-on-risk · Test runner: vitest.
 - L4: Engine + scenarios + tests committed as one work unit (fleet.ts, fleet.test.ts, fleet-calibrate.test.ts).
 - L5: Calibration (3 seeds): naive setups fail every model (low delivery, budget or time limit); a well-run fleet succeeds. db-1000 well-run with Sonnet: 1000 tasks in ~1300 sim-s, $159, 97% delivered, ~1.5% reverts. Revert goals set to 5% (release-fuzz) and 2% (one-check).
 - L6 (S5 evidence): one 1000-agent run takes 18 ms in TS; the worst case (1.2M HTTP 429s) took 4.6 s with an O(n) window and 46 ms after switching to a ring buffer. Rust/WASM still not warranted.
+- L7: UI committed as one work unit: App renders solo or fleet runs through a generic `useRunner`; fleet grid, chart, task inspector, outcome and benchmark. Browser check on db-1000: naive setup fails (budget exhausted, 93% delivered, 6% reverts); well-run (queue, atomic, lease, 3 attempts, backoff, lint, 150 workers) delivers 97% at 2% reverts in 1324 s for $150.95 (cost star needs a cheaper worker model). Fixed a doubled "≤" in fleet goal labels.

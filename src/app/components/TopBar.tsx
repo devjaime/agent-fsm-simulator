@@ -1,4 +1,5 @@
 import type { ModelFamily, ModelProfile } from "../../domain/models";
+import { FLEET_SCENARIOS } from "../../domain/fleet";
 import { SCENARIOS } from "../../domain/scenarios";
 import { scText } from "../../ui/i18n";
 import { useI18n } from "../i18n";
@@ -13,6 +14,7 @@ interface Props {
   subId: string;
   speed: number;
   playing: boolean;
+  fleet: boolean;
   onScenario: (id: string) => void;
   onOrch: (id: string) => void;
   onSub: (id: string) => void;
@@ -53,21 +55,30 @@ export function TopBar(p: Props) {
         <label>
           <span>{t("ctl.scenario")}</span>{" "}
           <select id="scenario" value={p.scenarioId} onChange={(e) => p.onScenario(e.target.value)}>
-            {SCENARIOS.map((s, i) => (
-              <option key={s.id} value={s.id}>
-                {i + 1}. {scText(s.id, "title", s.title)}
-              </option>
-            ))}
+            <optgroup label={t("group.solo")}>
+              {SCENARIOS.map((s, i) => (
+                <option key={s.id} value={s.id}>
+                  {i + 1}. {scText(s.id, "title", s.title)}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={t("group.fleet")}>
+              {FLEET_SCENARIOS.map((s, i) => (
+                <option key={s.id} value={s.id}>
+                  {SCENARIOS.length + i + 1}. {scText(s.id, "title", s.title)}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </label>
         <label>
-          <span>{t("ctl.orch")}</span>{" "}
+          <span>{t(p.fleet ? "ctl.dispatcher" : "ctl.orch")}</span>{" "}
           <select id="orch-model" value={p.orchId} onChange={(e) => p.onOrch(e.target.value)}>
             {modelOptions}
           </select>
         </label>
         <label>
-          <span>{t("ctl.sub")}</span>{" "}
+          <span>{t(p.fleet ? "ctl.workers" : "ctl.sub")}</span>{" "}
           <select id="sub-model" value={p.subId} onChange={(e) => p.onSub(e.target.value)}>
             <option value="same">{t("ctl.same")}</option>
             {modelOptions}

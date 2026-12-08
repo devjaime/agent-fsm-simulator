@@ -6,7 +6,8 @@ import { Check, Range } from "../common/controls";
 type Bool = "autoCompact" | "promptCaching" | "toolSearch" | "autoRetryLoop";
 type Num = "compactThreshold" | "maxParallel" | "maxTurns" | "budgetUsd";
 
-export function HarnessCard({ settings, onChange }: { settings: HarnessSettings; onChange: (s: HarnessSettings) => void }) {
+/** In fleet mode only the context settings apply (the fleet card owns the rest). */
+export function HarnessCard({ settings, fleet = false, onChange }: { settings: HarnessSettings; fleet?: boolean; onChange: (s: HarnessSettings) => void }) {
   const { t } = useI18n();
   const set = <K extends keyof HarnessSettings>(k: K, v: HarnessSettings[K]) => onChange({ ...settings, [k]: v });
   const check = (k: Bool) => <Check label={t(`set.${k}`)} hint={t(`set.${k}.hint`)} checked={settings[k]} onChange={(v) => set(k, v)} />;
@@ -16,6 +17,15 @@ export function HarnessCard({ settings, onChange }: { settings: HarnessSettings;
   return (
     <section className="card">
       <div className="section-title">{t("harness.title")}</div>
+      {fleet ? (
+        <>
+          {check("promptCaching")}
+          {check("toolSearch")}
+          {check("autoCompact")}
+          {range("compactThreshold", 0.5, 0.95, 0.05, pct)}
+        </>
+      ) : (
+        <>
       <div className="ctl">
         <div className="ctl-head">
           <span>{t("del.label")}</span>
@@ -35,6 +45,8 @@ export function HarnessCard({ settings, onChange }: { settings: HarnessSettings;
       {check("autoRetryLoop")}
       {range("maxTurns", 20, 200, 5, String)}
       {range("budgetUsd", 1, 50, 1, (v) => `$${v}`)}
+        </>
+      )}
     </section>
   );
 }

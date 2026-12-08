@@ -1,5 +1,13 @@
-import type { Agent } from "../domain/engine";
+import type { AgentEvent } from "../domain/fsm";
 import { STATES, TRANSITIONS, transitionKey, type AgentState } from "../domain/fsm";
+
+/** What the diagram needs from an agent: works for solo agents and fleet task agents. */
+export interface FsmSubject {
+  id: string;
+  state: AgentState;
+  transitions: Record<string, number>;
+  lastTransition: { from: AgentState; event: AgentEvent; to: AgentState; t: number } | null;
+}
 import { t } from "./i18n";
 import { fitCanvas, STATE_COLORS, UI, withAlpha } from "./theme";
 
@@ -32,7 +40,7 @@ export class FsmView {
     this.lastSeen.clear();
   }
 
-  draw(agent: Agent, now: number): void {
+  draw(agent: FsmSubject, now: number): void {
     const { ctx, w, h } = fitCanvas(this.canvas);
     ctx.clearRect(0, 0, w, h);
     const pad = { x: NODE_W / 2 + 6, y: NODE_H / 2 + 6 };

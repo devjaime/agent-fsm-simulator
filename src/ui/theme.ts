@@ -1,3 +1,4 @@
+import type { TaskStatus } from "../domain/fleet";
 import type { AgentState } from "../domain/fsm";
 
 export const STATE_COLORS: Record<AgentState, string> = {
@@ -53,3 +54,13 @@ export function withAlpha(hex: string, alpha: number): string {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
+
+/** Task-table row colors (a claimed row is drawn with its agent's state color instead). */
+export const TASK_COLORS: Record<TaskStatus, string> = {
+  pending: "#3b424c",
+  claimed: "#4dabf7",
+  checking: "#66d9e8",
+  merged: "#51cf66",
+  reverted: "#ff922b",
+  dead: "#ff4d6d",
+};
