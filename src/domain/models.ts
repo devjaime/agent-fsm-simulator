@@ -55,6 +55,7 @@ export interface ModelProfile {
 const CLAUDE = "https://platform.claude.com/docs/en/about-claude/models (cached 2026-11-03)";
 const OPENAI = "https://developers.openai.com/api/docs/models (reported Dec 2026)";
 const GEMINI = "https://www.morphllm.com/gemini-api-pricing (aggregator, Dec 2026 — 1M vs 2M context disputed)";
+const GEMINI4 = "https://aistudio.google.com/docs/pricing · https://aistudio.google.com/docs/models (official, Dec 2026)";
 const ZAI = "https://docs.z.ai/guides/overview/pricing (reported Dec 2026)";
 const CN = "https://devtk.ai/en/blog/chinese-ai-models-api-pricing-2026/ · https://convika.com/guides/chinese-ai-models/ (aggregators, Nov 2026)";
 
@@ -98,6 +99,21 @@ export const DEFAULT_MODELS: readonly ModelProfile[] = [
     longContext: { above: 272_000, priceIn: 4, priceOut: 15 },
     speed: 110, latency: 1.5, reliability: 0.89, loopTendency: 0.09, delegationSkill: 0.86,
     qualityHorizon: 300_000, toolCapacity: 90, specs: "reported", source: OPENAI,
+  },
+  // ---- Google (Gemini 4: official prices and limits; behavior fields are game assumptions)
+  {
+    // "Our strongest reasoning model". Argon requests route here from 2026-12-15.
+    id: "gemini-4-carbon", name: "Gemini 4 Carbon", short: "Gemini 4 Carbon", vendor: "Google", family: "google",
+    contextWindow: 1_048_576, maxOutput: 65_536, priceIn: 4, priceOut: 20,
+    speed: 60, latency: 3, reliability: 0.94, loopTendency: 0.05, delegationSkill: 0.93,
+    qualityHorizon: 450_000, toolCapacity: 130, specs: "official", source: GEMINI4,
+  },
+  {
+    // "Frontier-level intelligence with fast end-to-end task completion"; speed "Moderate".
+    id: "gemini-4-neon", name: "Gemini 4 Neon", short: "Gemini 4 Neon", vendor: "Google", family: "google",
+    contextWindow: 1_048_576, maxOutput: 65_536, priceIn: 3, priceOut: 15,
+    speed: 85, latency: 2, reliability: 0.92, loopTendency: 0.06, delegationSkill: 0.9,
+    qualityHorizon: 400_000, toolCapacity: 120, specs: "official", source: GEMINI4,
   },
   // ---- Google (reported)
   {

@@ -105,3 +105,31 @@ describe("simulation", () => {
     expect(cached.avgCost).toBeLessThan(raw.avgCost * 0.6);
   });
 });
+
+describe("Gemini 4 profiles", () => {
+  // Prices and limits from https://aistudio.google.com/docs/pricing and /docs/models (Dec 2026).
+  it.each([
+    ["gemini-4-carbon", 4, 20],
+    ["gemini-4-neon", 3, 15],
+  ])("%s carries Google's official prices and 1M context", (id, priceIn, priceOut) => {
+    const m = findModel(models, id);
+    expect(m).toMatchObject({ family: "google", specs: "official", priceIn, priceOut, contextWindow: 1_048_576, maxOutput: 65_536 });
+    expect(m.longContext).toBeUndefined();
+  });
+
+  it("runs a delegated mission to completion as orchestrator and subagent", () => {
+    const carbon = findModel(models, "gemini-4-carbon");
+    const neon = findModel(models, "gemini-4-neon");
+    const s = new Simulation({
+      scenario: findScenario("research-fanout"),
+      orchestratorModel: carbon,
+      subagentModel: neon,
+      loadout: defaultLoadout(),
+      settings: { ...defaultSettings(), delegation: "auto" },
+      seed: 1,
+    });
+    s.runToEnd();
+    expect(s.status).toBe("success");
+    expect(s.agents.length).toBeGreaterThan(1);
+  });
+});

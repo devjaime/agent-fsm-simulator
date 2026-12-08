@@ -30,7 +30,7 @@ This simulator makes that visible. Every agent is a finite state machine that ca
 - **10 missions** built on real situations, each starting from a *naive harness*: the classic mistake for that case.
 - **Live state machines.** An agent tree with context rings, a transition diagram, a context timeline and an event log.
 - **Fleet mode** with up to 1000 delegated agents working off a database task table, with leases, retries, rate limits and checks.
-- **14 model profiles** from Anthropic, OpenAI, Google and Chinese labs, each tagged official, reported or hypothetical. You can edit them in the *Model lab*.
+- **16 model profiles** from Anthropic, OpenAI, Google and Chinese labs, each tagged official, reported or hypothetical. You can edit them in the *Model lab*.
 - **Import your own harness.** A local scanner reads your Claude Code, OpenCode or Codex setup. Nothing leaves your machine.
 - **Benchmark** runs the same mission over many seeds for every model.
 - **English and Spanish**, switchable at any time.
@@ -140,11 +140,12 @@ Each model profile is tagged *official*, *reported* or *hypothetical*.
 |---|---|---|
 | Anthropic | Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 | [Claude models overview](https://platform.claude.com/docs/en/about-claude/models) (official) |
 | OpenAI | GPT-6.2 Astra, GPT-6.2 Sol | [OpenAI models](https://developers.openai.com/api/docs/models) (reported) |
+| Google | Gemini 4 Carbon, Gemini 4 Neon | [Gemini API pricing](https://aistudio.google.com/docs/pricing) and [models](https://aistudio.google.com/docs/models) (official) |
 | Google | Gemini 3.1 Pro, Gemini 3.8 Flash | [Gemini API pricing](https://www.morphllm.com/gemini-api-pricing), an aggregator (reported; 1M vs 2M context is disputed) |
 | Chinese labs | GLM 5.4, Kimi K3.1 Pro, Qwen 3.8 Max, DeepSeek V4.1 Flash, MiniMax M3 | [Z.ai pricing](https://docs.z.ai/guides/overview/pricing), [devtk.ai](https://devtk.ai/en/blog/chinese-ai-models-api-pricing-2026/), [convika.com](https://convika.com/guides/chinese-ai-models/) (reported) |
 | Teaching | Small 128K | Hypothetical, to show overflow |
 
-- OpenAI and Gemini profiles include their long-context price tier.
+- OpenAI and Gemini 3.1 Pro profiles include their long-context price tier; Gemini 4 has none.
 - Reliability, loop tendency, brief quality, speed, quality horizon and tool capacity are **game assumptions** chosen to show the dynamics. They are not benchmark results.
 - Every non-official number can be edited in the *Model lab*. Check vendor documentation before drawing conclusions.
 
