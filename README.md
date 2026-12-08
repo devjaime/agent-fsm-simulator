@@ -11,6 +11,7 @@ See context fill up, delegation waves, compactions, loops, rate limits and cost,
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
 [![Tested with Vitest](https://img.shields.io/badge/tested%20with-Vitest-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 [**Try it live →**](https://agent-fsm-simulator.vercel.app) · [**▶ Watch the 80-second tour**](docs/demo.mp4)
 
@@ -190,3 +191,7 @@ New engine behavior should come with a test in `src/domain/`. Commit messages fo
 
 - Component categories follow [claude-code-templates](https://github.com/davila7/claude-code-templates) / [aitmpl.com](https://www.aitmpl.com/).
 - The fleet scenarios are inspired by Lauren Tan's *All Code Is Slop (Except Mine)* talk at AI Engineer.
+
+## License
+
+[MIT](LICENSE) © 2026 Jaime Hernandez
