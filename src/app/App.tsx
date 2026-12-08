@@ -221,6 +221,7 @@ export function App() {
         speed={speed}
         playing={playing}
         fleet={isFleet}
+        llmDispatcher={fleet.dispatcher === "llm"}
         onScenario={(id) => applyMission(id)}
         onOrch={setOrchId}
         onSub={setSubId}

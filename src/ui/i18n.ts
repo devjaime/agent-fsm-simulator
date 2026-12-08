@@ -288,6 +288,11 @@ const D: Record<string, [string, string]> = {
   "group.solo": ["Single agent", "Agente único"],
   "group.fleet": ["Agent fleet (DB queue)", "Flota de agentes (cola en BD)"],
   "ctl.dispatcher": ["Dispatcher (LLM)", "Despachador (LLM)"],
+  "ctl.dispatcherQueue": ["Dispatcher: code queue · no model", "Despachador: cola de código · sin modelo"],
+  "ctl.queueHint": [
+    "The code queue hands out rows without a model. Switch the dispatcher to LLM in the Fleet harness card to pick one.",
+    "La cola de código reparte filas sin modelo. Cambia el despachador a LLM en la tarjeta Harness de la flota para elegir uno.",
+  ],
   "ctl.workers": ["Task agents", "Agentes de tarea"],
   "fm.goalDelivered": ["delivered ≥ {v}", "entregado ≥ {v}"],
   "fm.goalReverts": ["reverts ≤ {v}", "reverts ≤ {v}"],

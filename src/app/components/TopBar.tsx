@@ -15,6 +15,8 @@ interface Props {
   speed: number;
   playing: boolean;
   fleet: boolean;
+  /** Fleet only: an LLM dispatcher needs a model; the code queue doesn't. */
+  llmDispatcher: boolean;
   onScenario: (id: string) => void;
   onOrch: (id: string) => void;
   onSub: (id: string) => void;
@@ -71,12 +73,18 @@ export function TopBar(p: Props) {
             </optgroup>
           </select>
         </label>
-        <label>
-          <span>{t(p.fleet ? "ctl.dispatcher" : "ctl.orch")}</span>{" "}
-          <select id="orch-model" value={p.orchId} onChange={(e) => p.onOrch(e.target.value)}>
-            {modelOptions}
-          </select>
-        </label>
+        {p.fleet && !p.llmDispatcher ? (
+          <label title={t("ctl.queueHint")}>
+            <span>{t("ctl.dispatcherQueue")}</span>
+          </label>
+        ) : (
+          <label>
+            <span>{t(p.fleet ? "ctl.dispatcher" : "ctl.orch")}</span>{" "}
+            <select id="orch-model" value={p.orchId} onChange={(e) => p.onOrch(e.target.value)}>
+              {modelOptions}
+            </select>
+          </label>
+        )}
         <label>
           <span>{t(p.fleet ? "ctl.workers" : "ctl.sub")}</span>{" "}
           <select id="sub-model" value={p.subId} onChange={(e) => p.onSub(e.target.value)}>
