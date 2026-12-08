@@ -200,10 +200,14 @@ table.bench td:first-child { font-family: inherit; }
 
 @media (max-width: 1250px) {
   body { overflow: auto; }
-  .layout { grid-template-columns: 1fr; }
-  .center { grid-template-rows: auto 460px 260px; }
+  /* Stacked: the page grows with its content and the body scrolls, instead of squeezing rows into the viewport. */
+  #root { height: auto; min-height: 100%; }
+  .layout { flex: none; grid-template-columns: 1fr; }
+  .panel { overflow-y: visible; }
+  .center { grid-template-rows: auto 460px auto; }
   .left, .right { border: none; border-top: 1px solid var(--line); }
   .bottom { grid-template-columns: 1fr; }
+  .chart-wrap { height: 240px; }
   .log-wrap { border-left: none; border-top: 1px solid var(--line); height: 240px; }
   .layout > .left { order: 3; }
   .layout > .right { order: 2; }
