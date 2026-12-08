@@ -21,8 +21,8 @@ Branch: feat/react-ui · Delivery: ask-on-risk · Test runner: vitest.
 | T1 | S1, S2 | inline | done (RED: module missing → GREEN 9/9) | see L4 |
 | T2 | S3 | inline | done (calibrated, L5) | see L4 |
 | T3 | S1–S3 tests | inline | done (25 passed) | see L4 |
-| T4 | S4 | inline | done (tsc, 25 tests, build, browser EN/ES) | see L7 |
-| T5 | S5 | inline | done (L6) | see L7 |
+| T4 | S4 | inline | done (tsc, 25 tests, build, browser EN/ES) | ae57b0e |
+| T5 | S5 | inline | done (L6) | ae57b0e |
 
 ## Log
 
