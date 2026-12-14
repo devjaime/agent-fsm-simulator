@@ -1,5 +1,8 @@
 import type { ModelFamily, ModelProfile } from "../../domain/models";
 import { FLEET_SCENARIOS } from "../../domain/fleet";
+import { ORCA_SCENARIOS } from "../../domain/orca";
+import { SWARM_SCENARIOS } from "../../domain/swarm";
+import type { Mode } from "../App";
 import { SCENARIOS } from "../../domain/scenarios";
 import { scText } from "../../ui/i18n";
 import { useI18n } from "../i18n";
@@ -14,7 +17,7 @@ interface Props {
   subId: string;
   speed: number;
   playing: boolean;
-  fleet: boolean;
+  mode: Mode;
   /** Fleet only: an LLM dispatcher needs a model; the code queue doesn't. */
   llmDispatcher: boolean;
   onScenario: (id: string) => void;
@@ -29,8 +32,25 @@ interface Props {
   onHelp: () => void;
 }
 
+const GROUPS = [
+  { key: "group.solo", list: SCENARIOS },
+  { key: "group.fleet", list: FLEET_SCENARIOS },
+  { key: "group.swarm", list: SWARM_SCENARIOS },
+  { key: "group.orca", list: ORCA_SCENARIOS },
+];
+
+/** Labels of the two model pickers in each mode. */
+const SEATS: Record<Mode, [string, string]> = {
+  solo: ["ctl.orch", "ctl.sub"],
+  fleet: ["ctl.dispatcher", "ctl.workers"],
+  swarm: ["ctl.swarmOrch", "ctl.swarmAgents"],
+  orca: ["ctl.orcaA", "ctl.orcaB"],
+};
+
 export function TopBar(p: Props) {
   const { t, toggle } = useI18n();
+  const fleet = p.mode === "fleet";
+  let n = 0;
   const modelOptions = FAMILIES.map((f) => {
     const ms = p.models.filter((m) => m.family === f);
     return ms.length ? (
@@ -57,36 +77,31 @@ export function TopBar(p: Props) {
         <label>
           <span>{t("ctl.scenario")}</span>{" "}
           <select id="scenario" value={p.scenarioId} onChange={(e) => p.onScenario(e.target.value)}>
-            <optgroup label={t("group.solo")}>
-              {SCENARIOS.map((s, i) => (
-                <option key={s.id} value={s.id}>
-                  {i + 1}. {scText(s.id, "title", s.title)}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label={t("group.fleet")}>
-              {FLEET_SCENARIOS.map((s, i) => (
-                <option key={s.id} value={s.id}>
-                  {SCENARIOS.length + i + 1}. {scText(s.id, "title", s.title)}
-                </option>
-              ))}
-            </optgroup>
+            {GROUPS.map((g) => (
+              <optgroup key={g.key} label={t(g.key)}>
+                {g.list.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {++n}. {scText(s.id, "title", s.title)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
           </select>
         </label>
-        {p.fleet && !p.llmDispatcher ? (
+        {fleet && !p.llmDispatcher ? (
           <label title={t("ctl.queueHint")}>
             <span>{t("ctl.dispatcherQueue")}</span>
           </label>
         ) : (
           <label>
-            <span>{t(p.fleet ? "ctl.dispatcher" : "ctl.orch")}</span>{" "}
+            <span>{t(SEATS[p.mode][0])}</span>{" "}
             <select id="orch-model" value={p.orchId} onChange={(e) => p.onOrch(e.target.value)}>
               {modelOptions}
             </select>
           </label>
         )}
         <label>
-          <span>{t(p.fleet ? "ctl.workers" : "ctl.sub")}</span>{" "}
+          <span>{t(SEATS[p.mode][1])}</span>{" "}
           <select id="sub-model" value={p.subId} onChange={(e) => p.onSub(e.target.value)}>
             <option value="same">{t("ctl.same")}</option>
             {modelOptions}

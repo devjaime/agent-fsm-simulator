@@ -2,7 +2,9 @@ import type { HarnessSettings, Loadout } from "./catalog";
 import { Simulation, type FailReason } from "./engine";
 import { FleetSimulation, type FleetScenario, type FleetSettings } from "./fleet";
 import type { ModelProfile } from "./models";
+import { gradeOrca, OrcaSimulation, type OrcaScenario, type OrcaSettings } from "./orca";
 import type { Scenario } from "./scenarios";
+import { gradeSwarm, SwarmSimulation, type SwarmScenario, type SwarmSettings } from "./swarm";
 
 export interface BenchInput {
   scenario: Scenario;
@@ -117,4 +119,77 @@ export function benchmarkFleetModel(input: FleetBenchInput, model: ModelProfile)
     model, runs: n, successRate: ok / n, avgDelivered: delivered / n, avgRevertRate: revertRate / n,
     avgCost: cost / n, avgTime: time / n, avgRateLimited: rateLimited / n, failures,
   };
+}
+
+/** One row of the swarm or Orca benchmark: the same harness, one model in every agent seat. */
+export interface ModeBenchRow {
+  model: ModelProfile;
+  runs: number;
+  successRate: number;
+  avgStars: number;
+  /** Swarm: share of vulns found. Orca: share of required worktrees landed. */
+  avgScore: number;
+  avgCost: number;
+  avgTime: number;
+  failures: Record<string, number>;
+}
+
+interface ModeRun {
+  status: string;
+  t: number;
+  failReason: { code: string } | null;
+  runToEnd(): void;
+}
+
+function benchRuns<S extends ModeRun>(seeds: number[], model: ModelProfile, make: (seed: number) => S, grade: (sim: S) => { stars: number; score: number; cost: number }): ModeBenchRow {
+  let ok = 0, stars = 0, score = 0, cost = 0, time = 0;
+  const failures: Record<string, number> = {};
+  for (const seed of seeds) {
+    const sim = make(seed);
+    sim.runToEnd();
+    const g = grade(sim);
+    if (sim.status === "success") ok++;
+    else {
+      const key = sim.failReason?.code ?? "unknown";
+      failures[key] = (failures[key] ?? 0) + 1;
+    }
+    stars += g.stars;
+    score += g.score;
+    cost += g.cost;
+    time += sim.t;
+  }
+  const n = seeds.length;
+  return { model, runs: n, successRate: ok / n, avgStars: stars / n, avgScore: score / n, avgCost: cost / n, avgTime: time / n, failures };
+}
+
+export interface SwarmBenchInput {
+  scenario: SwarmScenario;
+  loadout: Loadout;
+  settings: HarnessSettings;
+  swarm: SwarmSettings;
+  seeds: number[];
+}
+
+export function benchmarkSwarmModel(input: SwarmBenchInput, model: ModelProfile): ModeBenchRow {
+  return benchRuns(
+    input.seeds, model,
+    (seed) => new SwarmSimulation({ scenario: input.scenario, orchestratorModel: model, agentModel: model, loadout: input.loadout, settings: input.settings, swarm: input.swarm, seed }),
+    (sim) => ({ stars: gradeSwarm(sim).stars, score: sim.totals().foundShare, cost: sim.totals().cost }),
+  );
+}
+
+export interface OrcaBenchInput {
+  scenario: OrcaScenario;
+  loadout: Loadout;
+  settings: HarnessSettings;
+  orca: OrcaSettings;
+  seeds: number[];
+}
+
+export function benchmarkOrcaModel(input: OrcaBenchInput, model: ModelProfile): ModeBenchRow {
+  return benchRuns(
+    input.seeds, model,
+    (seed) => new OrcaSimulation({ scenario: input.scenario, coordinatorModel: model, agentModel: model, loadout: input.loadout, settings: input.settings, orca: input.orca, seed }),
+    (sim) => ({ stars: gradeOrca(sim).stars, score: sim.totals().landedShare, cost: sim.totals().cost }),
+  );
 }

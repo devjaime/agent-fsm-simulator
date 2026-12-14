@@ -2,7 +2,7 @@
 
 # Agent FSM Simulator
 
-**Watch AI coding agents, subagents and 1000-agent fleets run as finite state machines.**
+**Watch AI coding agents, subagents, 1000-agent fleets, agent swarms and git-worktree fleets run as finite state machines.**
 
 See context fill up, delegation waves, compactions, loops, rate limits and cost, in real time and in your browser.
 
@@ -27,9 +27,11 @@ This simulator makes that visible. Every agent is a finite state machine that ca
 
 ## Features
 
-- **10 missions** built on real situations, each starting from a *naive harness*: the classic mistake for that case.
+- **15 missions** built on real situations, each starting from a *naive harness*: the classic mistake for that case.
 - **Live state machines.** An agent tree with context rings, a transition diagram, a context timeline and an event log.
 - **Fleet mode** with up to 1000 delegated agents working off a database task table, with leases, retries, rate limits and checks.
+- **Swarm mode:** identical pentest agents with no orchestrator, coordinating through a substrate, a shared graph DB and a chat, animated over the attack surface.
+- **Orca mode:** parallel coding agents in git worktrees, drawn as a live git graph with setup, review, CI, merges, conflicts and the one human who reviews every diff.
 - **17 model profiles** from Anthropic, OpenAI, Google and Chinese labs, each tagged official, reported or hypothetical. You can edit them in the *Model lab*.
 - **Import your own harness.** A local scanner reads your Claude Code, OpenCode or Codex setup. Nothing leaves your machine.
 - **Benchmark** runs the same mission over many seeds for every model.
@@ -103,6 +105,44 @@ Fleet missions model hundreds of delegated agents working off a task table in a 
 | 9 | One correction, one check | 200 | ≥90% delivered, ≤$30, ≤2% reverts | Prose rule instead of a lint rule |
 | 10 | 1000 tasks in the database | 1000 | ≥95% delivered, ≤$150, ≤3% reverts | LLM dispatcher, racy claims, no lease, unlimited retries, no backoff |
 
+## Swarm mode
+
+Swarm missions run a pentest of a staging app, after José Ramón Palanco's talk *[Cómo funciona un enjambre de agentes de IA para hacer pentest](https://www.youtube.com/watch?v=EgFQXsGoC5Q)*. The attack surface is a graph (hosts, ports, endpoints, forms, parameters, files) with hidden vulnerabilities, some of which need an artifact (a valid user ID, a session, an API key) that another node leaks.
+
+| Concept | In the simulator |
+|---|---|
+| Specialists | An orchestrator routes each node to a recon, injection, client-side or access-control agent, which only tests what its skill expects there. |
+| Identical agents | Every agent maps and tests everything it touches, with less context. |
+| Substrate | Before acting, an agent checks whether someone already claimed the node. Off = duplicated work. |
+| Shared graph DB | One map of findings for everyone. Off = each agent retests what others did. |
+| Chat | An agent asks for a missing artifact and whoever saw one answers; stuck agents get ideas. Every message costs context. |
+| Leaders (v2) | An agent that finds something pulls the swarm toward that area; the swarm deposes leaders that stop paying off. |
+
+| # | Mission | Goals | Naive setup |
+|---|---|---|---|
+| 11 | Specialists vs identical agents | ≥70% found, ≤$12, ≥60% chained in ≤600 s | Orchestrator with specialists |
+| 12 | Swarm without a substrate | ≥75% found, ≤$12, ≥60% chained in ≤600 s | No substrate, no shared DB, no chat |
+
+## Orca mode
+
+Orca missions follow the use cases of [Orca: una flota de agentes con git worktrees](https://jaimehernandez.dev/blog/2026-12-13-orca-flota-agentes-worktrees). Each task gets its own git worktree and moves through `queued → creating → setup → working → review → CI → merging → merged → archived`, with `conflict`, `reported` and `failed` on the side.
+
+| Concept | In the simulator |
+|---|---|
+| Isolation | One worktree per task, or every agent in one folder: half-finished edits get clobbered and dev servers fight over the port. |
+| `setupAgentStartupPolicy` | `start-immediately` runs commands before dependencies are installed; `wait-for-setup` does not. |
+| `worktree.sharedDirectories` | Linked `node_modules`: seconds of setup and no 450 MB copy per worktree. |
+| Code boundaries | Worktrees isolate the work, not the integration: overlapping files conflict at merge. |
+| Review | One human reads every diff. Careful review sends notes back (annotate); a rubber stamp merges bugs. |
+| Permissions | Yolo runs risky commands unasked; Manual asks you first. |
+| Coordinator | Ends its turn and is woken by `worker_done`, or polls the workers' terminals and pays for it. |
+
+| # | Mission | Goals | Naive setup |
+|---|---|---|---|
+| 13 | Feature split three ways | all 3 merged, ≤$2, ≤600 s with no bug on main and no incident | Shared folder, start-immediately, overlapping split, Yolo |
+| 14 | Best of N | one real fix merged, ≤$2, ≤330 s, clean | N = 1, rubber stamp |
+| 15 | Checkout QA with a coordinator | 4 good reports, ≤$1.40, ≤400 s | Polling coordinator, shared folder |
+
 ## Simulate your own harness
 
 `npm run scan` reads your local agent configuration and writes `harness-profile.json`. In the app, use **My harness → Import my harness** or drop the file on the card. Every mission then runs with your real setup: the loadout sliders lock to the measured counts, and the startup-context breakdown uses the measured sizes.
@@ -159,6 +199,9 @@ src/
     fsm.ts             agent states and transitions
     engine.ts          tick-based single-agent simulation
     fleet.ts           fleet mode: task table, dispatcher, leases, rate limits
+    agentcore.ts       shared agent bookkeeping for the swarm and Orca modes
+    swarm.ts           swarm mode: attack-surface graph, substrate, chat, leaders
+    orca.ts            Orca mode: worktree lifecycle, review, CI, merges, coordinator
     models.ts          model profiles
     catalog.ts         loadout components, harness settings, token costs
     scenarios.ts       missions, naive setups, challenges
@@ -167,7 +210,7 @@ src/
   app/                 React UI
     useSimulation.ts   drives a run on its clock; panels re-render ~8×/s
     components/        top bar, cards, stage, charts, log, inspectors, modals
-  ui/                  canvas renderers (agent tree, fleet grid, FSM diagram, charts) and i18n
+  ui/                  canvas renderers (agent tree, fleet grid, swarm graph, git graph, FSM diagram, charts) and i18n
 scripts/
   scan-harness.mjs     local harness scanner (Node, no dependencies)
   record-demo.mjs      records docs/demo.mp4 and docs/screenshot-fleet.png (Playwright)
@@ -206,6 +249,8 @@ New engine behavior should come with a test in `src/domain/`. Commit messages fo
 
 - Component categories follow [claude-code-templates](https://github.com/davila7/claude-code-templates) / [aitmpl.com](https://www.aitmpl.com/).
 - The fleet scenarios are inspired by Lauren Tan's *All Code Is Slop (Except Mine)* talk at AI Engineer.
+- The swarm scenarios are inspired by José Ramón Palanco's talk on agent swarms for pentesting.
+- The Orca scenarios follow the Orca post on [jaimehernandez.dev](https://jaimehernandez.dev).
 
 ## License
 

@@ -47,10 +47,10 @@ Branch: feat/swarm-orca · Delivery: single-pr (merge to main is the user's call
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
 | T1 | S1–S3 | inline | done | 758a54a |
-| T2 | S4–S6 | inline | done | feat(orca) commit |
-| T3 | S7 | inline | pending | |
-| T4 | S8 | inline | pending | |
-| T5 | S9 | inline | pending | |
+| T2 | S4–S6 | inline | done | 8104333 |
+| T3 | S7 | inline | done | feat(ui) commit |
+| T4 | S8 | inline | done | feat(ui) commit |
+| T5 | S9 | inline | done | feat(ui) commit |
 
 Route evidence: one coherent feature written in sequence; no parallel units launched together, so no writer trigger.
 
@@ -73,3 +73,4 @@ Route evidence: one coherent feature written in sequence; no parallel units laun
   - Worktrees isolate during work, not at integration.
   - Use cases: feature split three ways, best of N, checkout QA with a coordinator, triage with precheck, Linear bot, Design Mode, `orca serve`, emulator.
 - L4 (2026-12-14): Orca engine calibrated over seeds 1–6: fixed beats naive in every scenario (feature split 17★ vs 7★, best of N 17★ vs 15★, checkout QA 17★ vs 0★). Orca mixes its seed before mulberry32 because consecutive small seeds gave correlated early draws. Next: T3 UI integration.
+- L5 (2026-12-14): UI integrated (missions 11–15, settings cards, stats, inspectors, outcome modals, benchmark for every model, EN/ES strings, help, README). Animations: swarm graph (agents moving over the attack surface, claim rings, chat messages flying, finding bursts, locks, keys, leader crowns, orchestrator links) and Orca git graph (main plus one lane per worktree, lifecycle segments, merges, event glyphs, shared-folder box, reviewer queue, sleeping or polling coordinator, disk). Verified in the browser in EN and ES at 800 px and 1440 px with no console errors; `npm run build` and 49 tests pass. Not done: re-recording docs/demo.mp4.
