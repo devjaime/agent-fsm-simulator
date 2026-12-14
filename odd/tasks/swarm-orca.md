@@ -46,8 +46,8 @@ Branch: feat/swarm-orca · Delivery: single-pr (merge to main is the user's call
 
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | |
-| T2 | S4–S6 | inline | pending | |
+| T1 | S1–S3 | inline | done | 758a54a |
+| T2 | S4–S6 | inline | done | feat(orca) commit |
 | T3 | S7 | inline | pending | |
 | T4 | S8 | inline | pending | |
 | T5 | S9 | inline | pending | |
@@ -72,3 +72,4 @@ Route evidence: one coherent feature written in sequence; no parallel units laun
   - Defaults are permissive (skip confirmations); Manual mode is recommended.
   - Worktrees isolate during work, not at integration.
   - Use cases: feature split three ways, best of N, checkout QA with a coordinator, triage with precheck, Linear bot, Design Mode, `orca serve`, emulator.
+- L4 (2026-12-14): Orca engine calibrated over seeds 1–6: fixed beats naive in every scenario (feature split 17★ vs 7★, best of N 17★ vs 15★, checkout QA 17★ vs 0★). Orca mixes its seed before mulberry32 because consecutive small seeds gave correlated early draws. Next: T3 UI integration.
