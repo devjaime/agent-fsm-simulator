@@ -1,4 +1,5 @@
 import type { TaskStatus } from "../domain/fleet";
+import type { LaneStatus } from "../domain/orca";
 import type { AgentState } from "../domain/fsm";
 
 export const STATE_COLORS: Record<AgentState, string> = {
@@ -63,4 +64,20 @@ export const TASK_COLORS: Record<TaskStatus, string> = {
   merged: "#51cf66",
   reverted: "#ff922b",
   dead: "#ff4d6d",
+};
+
+/** Worktree lifecycle colors (Orca mode). */
+export const LANE_COLORS: Record<LaneStatus, string> = {
+  queued: "#3b424c",
+  creating: "#868e96",
+  setup: "#adb5bd",
+  working: "#4dabf7",
+  review: "#fcc419",
+  ci: "#66d9e8",
+  merging: "#38d9a9",
+  conflict: "#ff4d6d",
+  merged: "#51cf66",
+  reported: "#69db7c",
+  archived: "#495057",
+  failed: "#ff4d6d",
 };

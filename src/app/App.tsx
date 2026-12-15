@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { benchmarkFleetModel, benchmarkModel, seedsFrom, type BenchRow, type FleetBenchRow } from "../domain/benchmark";
+import {
+  benchmarkFleetModel,
+  benchmarkModel,
+  benchmarkOrcaModel,
+  benchmarkSwarmModel,
+  seedsFrom,
+  type BenchRow,
+  type FleetBenchRow,
+  type ModeBenchRow,
+} from "../domain/benchmark";
 import { defaultLoadout, defaultSettings, type HarnessSettings, type Loadout } from "../domain/catalog";
 import { Simulation, type SimEvent } from "../domain/engine";
 import {
@@ -13,7 +22,13 @@ import {
 import type { FsmSubject } from "../ui/fsmView";
 import { loadoutFromScan, parseProfile } from "../domain/harness";
 import { cloneModels, findModel, type ModelProfile } from "../domain/models";
+import { applyOrcaSetup, defaultOrcaSettings, findOrcaScenario, isOrcaScenario, OrcaSimulation, type OrcaSettings } from "../domain/orca";
 import { applySetup, findScenario, SCENARIOS } from "../domain/scenarios";
+import { applySwarmSetup, defaultSwarmSettings, findSwarmScenario, isSwarmScenario, SwarmSimulation, type SwarmSettings } from "../domain/swarm";
+import { drawOrcaChart, drawSwarmChart } from "../ui/modeCharts";
+import { OrcaGraphView } from "../ui/orcaGraph";
+import { scText } from "../ui/i18n";
+import { SwarmGraphView } from "../ui/swarmGraph";
 import { ContextChart } from "./components/center/ContextChart";
 import { EventLog } from "./components/center/EventLog";
 import { Stage } from "./components/center/Stage";
@@ -29,6 +44,9 @@ import { MissionCard } from "./components/left/MissionCard";
 import { ModelLab } from "./components/left/ModelLab";
 import { StartupCard } from "./components/left/StartupCard";
 import { BenchView, HelpView, Modal, OutcomeView, type OutcomeAction } from "./components/modals/Modals";
+import { CanvasStage, ChartPanel, ModeBenchView } from "./components/modes/ModeParts";
+import { OrcaCard, OrcaInspector, OrcaMissionCard, OrcaOutcomeView, OrcaStatsBar } from "./components/modes/OrcaPanels";
+import { SwarmCard, SwarmInspector, SwarmMissionCard, SwarmOutcomeView, SwarmStatsBar } from "./components/modes/SwarmPanels";
 import { FsmPanel } from "./components/right/FsmPanel";
 import { Inspector } from "./components/right/Inspector";
 import { TopBar } from "./components/TopBar";
@@ -39,20 +57,32 @@ const HELP_SEEN_KEY = "agent-fsm-help-seen";
 const MAX_PROFILE_BYTES = 5_000_000;
 const BENCH_SEEDS = 20;
 const FLEET_BENCH_SEEDS = 5;
+const MODE_BENCH_SEEDS = 5;
 
-type Run = Simulation | FleetSimulation;
+type Run = Simulation | FleetSimulation | SwarmSimulation | OrcaSimulation;
+export type Mode = "solo" | "fleet" | "swarm" | "orca";
+
+function modeOf(id: string): Mode {
+  if (isFleetScenario(id)) return "fleet";
+  if (isSwarmScenario(id)) return "swarm";
+  if (isOrcaScenario(id)) return "orca";
+  return "solo";
+}
 
 type ModalState =
   | { kind: "help" }
   | { kind: "outcome"; sim: Run }
   | { kind: "bench"; rows: BenchRow[]; progress: string }
   | { kind: "fbench"; rows: FleetBenchRow[]; progress: string }
+  | { kind: "mbench"; rows: ModeBenchRow[]; progress: string }
   | null;
 
 interface Setup {
   loadout: Loadout;
   settings: HarnessSettings;
   fleet: FleetSettings;
+  swarm: SwarmSettings;
+  orca: OrcaSettings;
 }
 
 const NO_IMPORT: ImportState = { profile: null, harnessId: null, error: null };
@@ -60,9 +90,15 @@ const IDLE_SUBJECT: FsmSubject = { id: "none", state: "idle", transitions: {}, l
 
 /** Mission setup (its naive harness), with the imported harness on top when there is one. */
 function setupFor(missionId: string, imp: ImportState): Setup {
-  const next = isFleetScenario(missionId)
-    ? applyFleetSetup(findFleetScenario(missionId), defaultLoadout(), defaultSettings(), defaultFleetSettings())
-    : { ...applySetup(findScenario(missionId), defaultLoadout(), defaultSettings()), fleet: defaultFleetSettings() };
+  const rest = { fleet: defaultFleetSettings(), swarm: defaultSwarmSettings(), orca: defaultOrcaSettings() };
+  const l = defaultLoadout();
+  const st = defaultSettings();
+  const mode = modeOf(missionId);
+  const next: Setup =
+    mode === "fleet" ? { ...rest, ...applyFleetSetup(findFleetScenario(missionId), l, st, rest.fleet) }
+    : mode === "swarm" ? { ...rest, ...applySwarmSetup(findSwarmScenario(missionId), l, st, rest.swarm) }
+    : mode === "orca" ? { ...rest, ...applyOrcaSetup(findOrcaScenario(missionId), l, st, rest.orca) }
+    : { ...rest, ...applySetup(findScenario(missionId), l, st) };
   const scan = imp.profile?.harnesses.find((h) => h.harness === imp.harnessId);
   return { ...next, loadout: scan ? loadoutFromScan(scan, next.loadout) : next.loadout };
 }
@@ -78,7 +114,11 @@ function helpSeenBefore(): boolean {
 }
 
 const randomSeed = () => Math.floor(Math.random() * 1_000_000) + 1;
-const firstSelection = (run: Run) => (run instanceof FleetSimulation ? "task-1" : "main");
+const firstSelection = (run: Run) =>
+  run instanceof FleetSimulation ? "task-1"
+  : run instanceof SwarmSimulation ? (run.agents.find((a) => a.role !== "orchestrator")?.id ?? "orchestrator")
+  : run instanceof OrcaSimulation ? (run.coordinator ? "coordinator" : "lane-0")
+  : "main";
 
 export function App() {
   const { t } = useI18n();
@@ -87,7 +127,7 @@ export function App() {
   const [orchId, setOrchId] = useState("claude-opus-5-5");
   const [subId, setSubId] = useState("claude-sonnet-5-5");
   const [imp, setImp] = useState<ImportState>(NO_IMPORT);
-  const [{ loadout, settings, fleet }, setSetup] = useState<Setup>(() => setupFor(SCENARIOS[2].id, NO_IMPORT));
+  const [{ loadout, settings, fleet, swarm, orca }, setSetup] = useState<Setup>(() => setupFor(SCENARIOS[2].id, NO_IMPORT));
   const [seed, setSeed] = useState(1);
   const [speed, setSpeed] = useState(10);
   const [runKey, setRunKey] = useState(0);
@@ -96,7 +136,8 @@ export function App() {
   const [modal, setModal] = useState<ModalState>(null);
   const benchToken = useRef(0);
 
-  const isFleet = isFleetScenario(missionId);
+  const mode = modeOf(missionId);
+  const isFleet = mode === "fleet";
   const orch = findModel(models, orchId);
   const sub = subId === "same" ? orch : findModel(models, subId);
 
@@ -106,13 +147,19 @@ export function App() {
         scenario: findFleetScenario(missionId), dispatcherModel: orch, workerModel: sub, loadout, settings, fleet, seed,
       });
     }
+    if (isSwarmScenario(missionId)) {
+      return new SwarmSimulation({ scenario: findSwarmScenario(missionId), orchestratorModel: orch, agentModel: sub, loadout, settings, swarm, seed });
+    }
+    if (isOrcaScenario(missionId)) {
+      return new OrcaSimulation({ scenario: findOrcaScenario(missionId), coordinatorModel: orch, agentModel: sub, loadout, settings, orca, seed });
+    }
     return new Simulation({
       scenario: findScenario(missionId), orchestratorModel: orch, subagentModel: sub,
       loadout: structuredClone(loadout), settings: { ...settings }, seed,
     });
     // runKey forces a fresh run with the same config.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [missionId, orch, sub, loadout, settings, fleet, seed, runKey]);
+  }, [missionId, orch, sub, loadout, settings, fleet, swarm, orca, seed, runKey]);
 
   const onFinish = useCallback((s: Run) => {
     setTimeout(() => setModal((m) => m ?? { kind: "outcome", sim: s }), 500);
@@ -157,7 +204,7 @@ export function App() {
     setPlaying(false);
     const token = ++benchToken.current;
     const fixedSub = subId === "same" ? null : sub;
-    const subLabel = isFleet ? "" : fixedSub ? t("bench.subFixed", { m: fixedSub.short }) : t("bench.subSame");
+    const subLabel = mode !== "solo" ? "" : fixedSub ? t("bench.subFixed", { m: fixedSub.short }) : t("bench.subSame");
     const label = (key: string, params = {}) => `${t(key, params)} ${subLabel}`;
     const run = <R,>(one: (m: ModelProfile) => R, show: (rows: R[], progress: string) => void) => {
       const rows: R[] = [];
@@ -171,7 +218,14 @@ export function App() {
       };
       setTimeout(() => next(0), 30);
     };
-    if (isFleet) {
+    const showModes = (rows: ModeBenchRow[], progress: string) => setModal({ kind: "mbench", rows, progress });
+    if (mode === "swarm") {
+      const input = { scenario: findSwarmScenario(missionId), loadout, settings, swarm, seeds: seedsFrom(seed, MODE_BENCH_SEEDS) };
+      run((m) => benchmarkSwarmModel(input, m), showModes);
+    } else if (mode === "orca") {
+      const input = { scenario: findOrcaScenario(missionId), loadout, settings, orca, seeds: seedsFrom(seed, MODE_BENCH_SEEDS) };
+      run((m) => benchmarkOrcaModel(input, m), showModes);
+    } else if (isFleet) {
       const input = { scenario: findFleetScenario(missionId), loadout, settings, fleet, seeds: seedsFrom(seed, FLEET_BENCH_SEEDS) };
       run((m) => benchmarkFleetModel(input, m), (rows, progress) => setModal({ kind: "fbench", rows, progress }));
     } else {
@@ -210,6 +264,8 @@ export function App() {
   const setLoadout = (l: Loadout) => setSetup((s) => ({ ...s, loadout: l }));
   const setSettings = (st: HarnessSettings) => setSetup((s) => ({ ...s, settings: st }));
   const setFleet = (f: FleetSettings) => setSetup((s) => ({ ...s, fleet: f }));
+  const setSwarm = (w: SwarmSettings) => setSetup((s) => ({ ...s, swarm: w }));
+  const setOrca = (o: OrcaSettings) => setSetup((s) => ({ ...s, orca: o }));
 
   return (
     <>
@@ -220,7 +276,7 @@ export function App() {
         subId={subId}
         speed={speed}
         playing={playing}
-        fleet={isFleet}
+        mode={mode}
         llmDispatcher={fleet.dispatcher === "llm"}
         onScenario={(id) => applyMission(id)}
         onOrch={setOrchId}
@@ -237,6 +293,10 @@ export function App() {
         <aside className="left panel" id="left">
           {sim instanceof FleetSimulation ? (
             <FleetMissionCard scenario={sim.cfg.scenario} onReapply={() => applyMission(missionId)} />
+          ) : sim instanceof SwarmSimulation ? (
+            <SwarmMissionCard scenario={sim.cfg.scenario} onReapply={() => applyMission(missionId)} />
+          ) : sim instanceof OrcaSimulation ? (
+            <OrcaMissionCard scenario={sim.cfg.scenario} onReapply={() => applyMission(missionId)} />
           ) : (
             <MissionCard scenario={sim.cfg.scenario} onReapply={() => applyMission(missionId)} />
           )}
@@ -251,16 +311,24 @@ export function App() {
               <FleetStartupCard scenario={sim.cfg.scenario} loadout={loadout} settings={settings} fleet={fleet} />
               <FleetCard scenario={sim.cfg.scenario} fleet={fleet} onChange={setFleet} />
             </>
+          ) : sim instanceof SwarmSimulation ? (
+            <SwarmCard swarm={swarm} onChange={setSwarm} />
+          ) : sim instanceof OrcaSimulation ? (
+            <OrcaCard scenario={sim.cfg.scenario} orca={orca} onChange={setOrca} />
           ) : (
             <StartupCard loadout={loadout} settings={settings} orch={orch} sub={sub} />
           )}
-          <LoadoutCard scenario={sim instanceof FleetSimulation ? findScenario(SCENARIOS[0].id) : sim.cfg.scenario} loadout={loadout} onChange={setLoadout} />
-          <HarnessCard settings={settings} fleet={isFleet} onChange={setSettings} />
-          <ModelLab key={(isFleet ? sub : orch).id} model={isFleet ? sub : orch} onEdit={editModel} />
+          <LoadoutCard scenario={sim instanceof Simulation ? sim.cfg.scenario : findScenario(SCENARIOS[0].id)} loadout={loadout} onChange={setLoadout} />
+          <HarnessCard settings={settings} fleet={mode !== "solo"} onChange={setSettings} />
+          <ModelLab key={(mode === "solo" ? orch : sub).id} model={mode === "solo" ? orch : sub} onEdit={editModel} />
         </aside>
 
         {sim instanceof FleetSimulation ? (
           <FleetBody sim={sim} selectedId={selectedId} onSelect={setSelectedId} onlySelected={onlySelected} onToggle={setOnlySelected} />
+        ) : sim instanceof SwarmSimulation ? (
+          <SwarmBody sim={sim} selectedId={selectedId} onSelect={setSelectedId} onlySelected={onlySelected} onToggle={setOnlySelected} />
+        ) : sim instanceof OrcaSimulation ? (
+          <OrcaBody sim={sim} selectedId={selectedId} onSelect={setSelectedId} onlySelected={onlySelected} onToggle={setOnlySelected} />
         ) : (
           <SoloBody sim={sim} selectedId={selectedId} onSelect={setSelectedId} onlySelected={onlySelected} onToggle={setOnlySelected} />
         )}
@@ -272,10 +340,25 @@ export function App() {
           {modal.kind === "outcome" &&
             (modal.sim instanceof FleetSimulation ? (
               <FleetOutcomeView sim={modal.sim} onAction={onOutcome} />
+            ) : modal.sim instanceof SwarmSimulation ? (
+              <SwarmOutcomeView sim={modal.sim} onAction={onOutcome} />
+            ) : modal.sim instanceof OrcaSimulation ? (
+              <OrcaOutcomeView sim={modal.sim} onAction={onOutcome} />
             ) : (
               <OutcomeView sim={modal.sim} onAction={onOutcome} />
             ))}
           {modal.kind === "bench" && <BenchView scenario={findScenario(missionId)} rows={modal.rows} progress={modal.progress} onClose={closeModal} />}
+          {modal.kind === "mbench" && (mode === "swarm" || mode === "orca") && (
+            <ModeBenchView
+              title={scText(missionId, "title", missionId)}
+              scoreLabel={t(mode === "swarm" ? "sstat.found" : "ostat.landed")}
+              scoreGoal={mode === "swarm" ? findSwarmScenario(missionId).challenge.minFound : findOrcaScenario(missionId).challenge.minLanded}
+              maxCost={(mode === "swarm" ? findSwarmScenario(missionId) : findOrcaScenario(missionId)).challenge.maxCost}
+              rows={modal.rows}
+              progress={modal.progress}
+              onClose={closeModal}
+            />
+          )}
           {modal.kind === "fbench" && <FleetBenchView scenario={findFleetScenario(missionId)} rows={modal.rows} progress={modal.progress} onClose={closeModal} />}
         </Modal>
       )}
@@ -337,6 +420,54 @@ function FleetBody({ sim, selectedId, onSelect, onlySelected, onToggle }: BodyPr
           runId={sim}
         />
         <TaskInspector sim={sim} task={task} agent={agent} />
+      </aside>
+    </>
+  );
+}
+
+function SwarmBody({ sim, selectedId, onSelect, onlySelected, onToggle }: BodyProps<SwarmSimulation>) {
+  const { t } = useI18n();
+  const node = selectedId.startsWith("node-") ? sim.node(Number(selectedId.slice(5))) ?? null : null;
+  const agent = node ? (node.claim ? sim.agent(node.claim) ?? null : null) : sim.agent(selectedId) ?? null;
+  const belongs = (e: SimEvent) => (agent ? e.agentId === agent.id : node !== null && e.params.node === node.label);
+  return (
+    <>
+      <section className="center">
+        <SwarmStatsBar sim={sim} />
+        <CanvasStage sim={sim} selectedId={selectedId} onSelect={onSelect} make={(c) => new SwarmGraphView(c)} hint={t("sg.hint")} />
+        <div className="bottom">
+          <ChartPanel sim={sim} title={t("sc.title")} draw={drawSwarmChart} />
+          <EventLog events={sim.events} belongs={belongs} onlySelected={onlySelected} onToggle={onToggle} />
+        </div>
+      </section>
+      <aside className="right panel">
+        <FsmPanel agent={agent ?? IDLE_SUBJECT} label={agent ? agent.name : node?.label ?? ""} runId={sim} />
+        <SwarmInspector sim={sim} agent={agent} node={node} />
+      </aside>
+    </>
+  );
+}
+
+function OrcaBody({ sim, selectedId, onSelect, onlySelected, onToggle }: BodyProps<OrcaSimulation>) {
+  const { t } = useI18n();
+  const isCoord = selectedId === "coordinator" && sim.coordinator !== null;
+  const lane = isCoord ? null : sim.lane(Number(selectedId.replace("lane-", ""))) ?? sim.lanes[0] ?? null;
+  const lastId = lane?.agentIds[lane.agentIds.length - 1];
+  const agent = isCoord ? sim.coordinator : lastId ? sim.agent(lastId) ?? null : null;
+  const belongs = (e: SimEvent) => (isCoord ? e.agentId === "coordinator" : lane !== null && e.params.lane === lane.name);
+  return (
+    <>
+      <section className="center">
+        <OrcaStatsBar sim={sim} />
+        <CanvasStage sim={sim} selectedId={isCoord ? "coordinator" : `lane-${lane?.id ?? 0}`} onSelect={onSelect} make={(c) => new OrcaGraphView(c)} hint={t("og.hint")} />
+        <div className="bottom">
+          <ChartPanel sim={sim} title={t("oc.title")} draw={drawOrcaChart} />
+          <EventLog events={sim.events} belongs={belongs} onlySelected={onlySelected} onToggle={onToggle} />
+        </div>
+      </section>
+      <aside className="right panel">
+        <FsmPanel agent={agent ?? IDLE_SUBJECT} label={isCoord ? t("og.coordinator") : lane ? `⎇ ${lane.name}${agent ? ` · ${agent.id}` : ""}` : ""} runId={sim} />
+        <OrcaInspector sim={sim} lane={isCoord ? null : lane} agent={agent} />
       </aside>
     </>
   );
