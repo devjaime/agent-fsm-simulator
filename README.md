@@ -107,6 +107,8 @@ Fleet missions model hundreds of delegated agents working off a task table in a 
 
 ## Swarm mode
 
+<img src="docs/screenshot-swarm.png" alt="Swarm mode: eight identical agents moving over the attack-surface graph, with claim rings, chat messages, found vulnerabilities and leader crowns" width="100%" />
+
 Swarm missions run a pentest of a staging app, after José Ramón Palanco's talk *[Cómo funciona un enjambre de agentes de IA para hacer pentest](https://www.youtube.com/watch?v=EgFQXsGoC5Q)*. The attack surface is a graph (hosts, ports, endpoints, forms, parameters, files) with hidden vulnerabilities, some of which need an artifact (a valid user ID, a session, an API key) that another node leaks.
 
 | Concept | In the simulator |
@@ -124,6 +126,8 @@ Swarm missions run a pentest of a staging app, after José Ramón Palanco's talk
 | 12 | Swarm without a substrate | ≥75% found, ≤$12, ≥60% chained in ≤600 s | No substrate, no shared DB, no chat |
 
 ## Orca mode
+
+<img src="docs/screenshot-orca.png" alt="Orca mode: a live git graph with main and one lane per worktree moving through setup, review, CI and merge, the human reviewer and the disk meter" width="100%" />
 
 Orca missions follow the use cases of [Orca: una flota de agentes con git worktrees](https://jaimehernandez.dev/blog/2026-12-13-orca-flota-agentes-worktrees). Each task gets its own git worktree and moves through `queued → creating → setup → working → review → CI → merging → merged → archived`, with `conflict`, `reported` and `failed` on the side.
 

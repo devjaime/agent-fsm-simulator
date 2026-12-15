@@ -577,6 +577,7 @@ const D: Record<string, [string, string]> = {
   "og.disk": ["Disk", "Disco"],
   "og.peak": ["peak", "pico"],
   "oi.agent": ["Agent", "Agente"],
+  "oi.history": ["Worktree history", "Historial del worktree"],
   "oi.none": ["No agent in this worktree right now.", "Ningún agente en este worktree ahora."],
   "oi.model": ["Model", "Modelo"],
   "oi.runs": ["Runs · rework", "Corridas · retrabajo"],

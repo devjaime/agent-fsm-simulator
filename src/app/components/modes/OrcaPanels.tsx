@@ -159,7 +159,7 @@ function LaneBox({ sim, lane: l }: { sim: OrcaSimulation; lane: Lane }) {
         {l.incident ? ` · ${t("oi.incident")}` : ""}
       </p>
       <details className="startup-detail" open>
-        <summary>{t("ti.history")}</summary>
+        <summary>{t("oi.history")}</summary>
         <ul className="breakdown">
           {l.history.slice(-8).map((h, i) => (
             <li key={`${h.t}-${i}`}>
