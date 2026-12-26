@@ -1,6 +1,7 @@
 import { startupTokens, visibleToolCount, TOKENS, type HarnessSettings, type Loadout, type Role } from "./catalog";
 import { nextState, transitionKey, TERMINAL, type AgentEvent, type AgentState } from "./fsm";
-import { priceFor, type ModelProfile } from "./models";
+import { stepOdds, think, type Thinker } from "./loop";
+import { requestCost, type ModelProfile } from "./models";
 import { createRng, type Rng } from "./rng";
 import type { Scenario } from "./scenarios";
 
@@ -13,12 +14,11 @@ export interface SimConfig {
   seed: number;
 }
 
-export interface Agent {
+export interface Agent extends Thinker {
   id: string;
   name: string;
   role: Role;
   parentId: string | null;
-  model: ModelProfile;
   state: AgentState;
   busy: number;
   /** Startup context paid every turn (system prompt, tool schemas, metadata). */
@@ -147,9 +147,9 @@ export class Simulation {
   }
 
   successProb(a: Agent): number {
-    // Harder tasks hurt weaker models more: reliability^(1 + 6·difficulty).
+    // Harder tasks hurt weaker models more: reliability^(1 + 6·difficulty). A loop softens it.
     const rel = clamp(a.model.reliability + a.reliabilityMod, 0.05, 0.99);
-    const base = Math.pow(rel, 1 + this.cfg.scenario.toolDifficulty * 6);
+    const base = stepOdds(a.model, rel, this.cfg.scenario.toolDifficulty, a.deepThink);
     return clamp(base * this.rotFactor(a) * this.toolConfusion(a), 0.05, 0.99);
   }
 
@@ -210,7 +210,7 @@ export class Simulation {
       reliabilityMod: 0, flakeMitigated: false, specialist: false, children: [],
       tokensIn: 0, tokensOut: 0, cachedIn: 0, cost: 0, lastCtx: 0,
       transitions: {}, lastTransition: null, failReason: null, spawnT: this.t, endT: null,
-      pendingOut: 0, pendingResult: null, pendingChunks: [],
+      deepThink: false, marathons: 0, pendingOut: 0, pendingResult: null, pendingChunks: [],
     };
     if (role === "subagent") this.childSeq++;
     this.agents.push(a);
@@ -246,7 +246,8 @@ export class Simulation {
     const r = this.rng;
     switch (a.state) {
       case "planning":
-        a.pendingOut = r.int(300, 1200) + (a.role === "orchestrator" ? 200 : 0);
+        a.pendingOut = think(a, r.int(300, 1200) + (a.role === "orchestrator" ? 200 : 0), r);
+        if (a.deepThink) this.log(a, "loop", "marathon", { tokens: fmtK(a.pendingOut) });
         a.busy = this.duration(a, a.pendingOut);
         break;
       case "tool_call": {
@@ -530,8 +531,7 @@ export class Simulation {
     a.tokensIn += input;
     a.cachedIn += cached;
     a.tokensOut += out;
-    const price = priceFor(a.model, input);
-    a.cost += ((cached * 0.1 + fresh) * price.in + out * price.out) / 1_000_000;
+    a.cost += requestCost(a.model, { cached, fresh, out });
     a.turns++;
   }
 

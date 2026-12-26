@@ -2,6 +2,7 @@ import { billCall, callSeconds, compactAgent, coreAgent, ctxOf, moveAgent, toolS
 import { startupTokens, type HarnessSettings, type Hooks, type Loadout } from "./catalog";
 import { fmtK, pct, type EventKind, type FailReason, type Params, type RunStatus, type SimEvent } from "./engine";
 import { TERMINAL, type AgentEvent } from "./fsm";
+import { stepOdds, think } from "./loop";
 import type { ModelProfile } from "./models";
 import { createRng, type Rng } from "./rng";
 
@@ -559,7 +560,8 @@ export class SwarmSimulation {
     const r = this.rng;
     switch (a.state) {
       case "planning":
-        a.pendingOut = a.role === "orchestrator" ? 400 : r.int(300, 800);
+        a.pendingOut = think(a, a.role === "orchestrator" ? 400 : r.int(300, 800), r);
+        if (a.deepThink) this.log("loop", "marathon", { tokens: fmtK(a.pendingOut) }, a.id, a.name);
         a.busy = callSeconds(a, a.pendingOut);
         break;
       case "tool_call": {
@@ -596,7 +598,7 @@ export class SwarmSimulation {
 
   private toolOdds(a: SwarmAgent): number {
     const skill = a.role !== "swarm" && a.role !== "orchestrator" ? 0.03 : 0;
-    return Math.min(0.99, toolSuccess(a.model, this.cfg.scenario.toolDifficulty) + skill);
+    return Math.min(0.99, toolSuccess(a.model, this.cfg.scenario.toolDifficulty, a.deepThink) + skill);
   }
 
   private tickAgent(a: SwarmAgent): void {
@@ -817,7 +819,7 @@ export class SwarmSimulation {
   }
 
   private detectOdds(a: SwarmAgent, v: Vuln): number {
-    const base = Math.pow(Math.min(0.99, a.model.reliability), 1 + this.cfg.scenario.detectDifficulty * 6);
+    const base = stepOdds(a.model, Math.min(0.99, a.model.reliability), this.cfg.scenario.detectDifficulty, a.deepThink);
     const factor = a.role === "swarm" ? (v.obvious ? 1 : 0.9) : 1.05;
     return Math.min(0.98, base * factor);
   }

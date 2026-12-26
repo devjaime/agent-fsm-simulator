@@ -1,15 +1,15 @@
 import type { FailReason } from "./engine";
 import { nextState, TERMINAL, transitionKey, type AgentEvent, type AgentState } from "./fsm";
-import { priceFor, type ModelProfile } from "./models";
+import { stepOdds, type Thinker } from "./loop";
+import { requestCost, type ModelProfile } from "./models";
 
 /**
  * The bookkeeping every agent shares, whatever mode it runs in: its place in the shared
  * agent FSM, its context and what it has been billed. Swarm and Orca agents extend this.
  */
-export interface CoreAgent {
+export interface CoreAgent extends Thinker {
   id: string;
   name: string;
-  model: ModelProfile;
   state: AgentState;
   /** Seconds left in the current state. */
   busy: number;
@@ -34,7 +34,7 @@ export interface CoreAgent {
 export function coreAgent(id: string, name: string, model: ModelProfile, ctxBase: number, t: number): CoreAgent {
   return {
     id, name, model, state: "idle", busy: 0, ctxBase, ctxHistory: 0, lastCtx: 0, peakTokens: ctxBase,
-    turns: 0, tokensIn: 0, tokensOut: 0, cachedIn: 0, cost: 0, compactions: 0, loops: 0,
+    turns: 0, tokensIn: 0, tokensOut: 0, cachedIn: 0, cost: 0, compactions: 0, loops: 0, deepThink: false, marathons: 0,
     transitions: {}, lastTransition: null, failReason: null, spawnT: t, endT: null,
   };
 }
@@ -58,15 +58,14 @@ export function callSeconds(a: CoreAgent, outTokens: number): number {
 }
 
 /**
- * Bill one model call: the whole context is input (cache reads at 10%), output is appended
+ * Bill one model call: the whole context is input (cache reads at the model's cache rate), output is appended
  * to the history. Returns the call's cost in USD.
  */
 export function billCall(a: CoreAgent, outTokens: number, promptCaching: boolean, appendOutput = true): number {
   const input = ctxOf(a);
   const cached = promptCaching ? Math.min(a.lastCtx, input) : 0;
   const out = Math.min(outTokens, a.model.maxOutput);
-  const price = priceFor(a.model, input);
-  const cost = ((cached * 0.1 + (input - cached)) * price.in + out * price.out) / 1_000_000;
+  const cost = requestCost(a.model, { cached, fresh: input - cached, out });
   a.tokensIn += input;
   a.cachedIn += cached;
   a.tokensOut += out;
@@ -89,7 +88,7 @@ export function compactAgent(a: CoreAgent, promptCaching: boolean): number {
 }
 
 /** Tool success odds for a model on a task of the given difficulty (0..1). */
-export function toolSuccess(model: ModelProfile, difficulty: number): number {
-  const base = Math.pow(Math.min(0.99, model.reliability), 1 + difficulty * 6);
+export function toolSuccess(model: ModelProfile, difficulty: number, deepThink = false): number {
+  const base = stepOdds(model, Math.min(0.99, model.reliability), difficulty, deepThink);
   return Math.min(0.99, Math.max(0.05, base));
 }

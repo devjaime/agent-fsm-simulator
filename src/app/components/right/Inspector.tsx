@@ -4,6 +4,7 @@ import { priceFor } from "../../../domain/models";
 import { STATE_COLORS } from "../../../ui/theme";
 import { failText, money } from "../../format";
 import { useI18n } from "../../i18n";
+import { LoopStrip } from "../common/LoopStrip";
 import { BreakdownList } from "../left/StartupCard";
 
 export function Inspector({ sim, agent: a }: { sim: Simulation; agent: Agent }) {
@@ -43,6 +44,7 @@ export function Inspector({ sim, agent: a }: { sim: Simulation; agent: Agent }) 
         {t("insp.history")} {fmtK(a.ctxHistory)}
         {longRate && <span className="tag est">{t("insp.longctx")}</span>}
       </div>
+      {a.model.loop && <LoopStrip loop={a.model.loop} agent={a} />}
       <div className="metrics">
         <Metric label={t("insp.work")} value={`${a.workDone}/${a.workTotal}`} extra={a.workAssigned ? t("insp.delegated", { n: a.workAssigned }) : undefined} />
         <Metric label={t("insp.turns")} value={`${a.turns}/${maxTurns}`} />

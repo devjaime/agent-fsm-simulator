@@ -3,6 +3,7 @@ import type { FleetAgent, FleetSimulation, TaskRow } from "../../../domain/fleet
 import { STATE_COLORS, TASK_COLORS } from "../../../ui/theme";
 import { failText, money } from "../../format";
 import { useI18n } from "../../i18n";
+import { LoopStrip } from "../common/LoopStrip";
 
 /** The selected DB row (status, attempts, history) and the agent working on it. */
 export function TaskInspector({ sim, task, agent }: { sim: FleetSimulation; task: TaskRow | null; agent: FleetAgent | null }) {
@@ -67,6 +68,7 @@ function AgentBox({ agent: a }: { agent: FleetAgent }) {
       <div className="ctx-line">
         <b>{fmtK(ctx)}</b> / {fmtK(a.model.contextWindow)} tokens <span className="muted">· {pct(ctx / a.model.contextWindow)}</span>
       </div>
+      {a.model.loop && <LoopStrip loop={a.model.loop} agent={a} />}
       <div className="metrics">
         {a.role === "worker" && <Metric label={t("insp.work")} value={`${a.workDone}/${a.workTotal}`} />}
         <Metric label={t("insp.turns")} value={String(a.turns)} />

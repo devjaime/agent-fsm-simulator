@@ -2,6 +2,7 @@ import { fmtK } from "../../../domain/engine";
 import type { ModelProfile } from "../../../domain/models";
 import { useI18n } from "../../i18n";
 import { SpecsTag } from "../common/controls";
+import { LoopStrip } from "../common/LoopStrip";
 
 type NumericField =
   | "contextWindow" | "maxOutput" | "priceIn" | "priceOut" | "speed"
@@ -22,6 +23,7 @@ export function ModelLab({ model, onEdit }: { model: ModelProfile; onEdit: (m: M
       </summary>
       <p className="hint">{model.source}</p>
       {lc && <p className="hint">{t("lab.longctx", { n: fmtK(lc.above), in: lc.priceIn, out: lc.priceOut })}</p>}
+      {model.loop && <LoopStrip loop={model.loop} />}
       <p className="hint">{t("lab.hint")}</p>
       <div className="lab-grid">
         {FIELDS.map(([key, step]) => (

@@ -228,3 +228,20 @@ table.bench td:first-child { font-family: inherit; }
 .import .detected code { font-size: 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
 .import select { max-width: 100%; width: 100%; }
 #lang { font-weight: 700; min-width: 40px; }
+
+/* ---- Loop Transformer strip (GLM-5.4) */
+.loop-strip { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 8px 0; }
+.loop-title { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: 11px; margin-bottom: 6px; }
+.loop-path { display: flex; gap: 3px; margin-bottom: 4px; }
+.loop-path > div { flex-basis: 0; min-width: 0; text-align: center; font-size: 10px; padding: 5px 2px; border-radius: 5px; background: #262b33; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.loop-path b { display: block; font-family: ui-monospace, monospace; font-size: 12px; }
+.loop-path > .pass { box-shadow: inset 0 -2px 0 #4dabf7; }
+.loop-strip.on .loop-path > div { animation: loop-pass 1.6s linear infinite; }
+.loop-strip.on .loop-path > div:nth-child(2) { animation-delay: 0.4s; }
+.loop-strip.on .loop-path > div:nth-child(3) { animation-delay: 0.8s; }
+.loop-strip.on .loop-path > div:nth-child(4) { animation-delay: 1.2s; }
+.loop-strip.marathon { border-color: #ff922b; }
+.loop-strip.marathon .loop-path > .pass { box-shadow: inset 0 -2px 0 #ff922b; }
+.loop-strip.marathon .hint { color: #ffc078; }
+@keyframes loop-pass { 0%, 25% { background: #1c4a72; color: #e7f5ff; } 45%, 100% { background: #262b33; color: var(--muted); } }
+@media (prefers-reduced-motion: reduce) { .loop-strip.on .loop-path > div { animation: none; background: #1c4a72; color: #e7f5ff; } }

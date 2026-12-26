@@ -7,6 +7,7 @@ import { failText, money } from "../../format";
 import { useI18n } from "../../i18n";
 import { useAnimationFrame } from "../../useAnimationFrame";
 import { SpecsTag } from "../common/controls";
+import { LoopStrip } from "../common/LoopStrip";
 
 export function Chip({ label, value, extra, warn }: { label: string; value: string | number; extra?: string; warn?: boolean }) {
   return (
@@ -126,6 +127,7 @@ export function AgentBox({ agent: a, title, children }: { agent: CoreAgent; titl
       <div className="ctx-line">
         <b>{fmtK(ctx)}</b> / {fmtK(a.model.contextWindow)} tokens <span className="muted">· {pct(ctx / a.model.contextWindow)}</span>
       </div>
+      {a.model.loop && <LoopStrip loop={a.model.loop} agent={a} />}
       <div className="metrics">
         {children}
         <Metric label={t("insp.turns")} value={String(a.turns)} />

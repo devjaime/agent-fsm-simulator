@@ -2,6 +2,7 @@ import { billCall, callSeconds, compactAgent, coreAgent, ctxOf, moveAgent, toolS
 import { startupTokens, TOKENS, type HarnessSettings, type Hooks, type Loadout } from "./catalog";
 import { fmtK, pct, type EventKind, type FailReason, type Params, type RunStatus, type SimEvent } from "./engine";
 import { TERMINAL, type AgentEvent } from "./fsm";
+import { think } from "./loop";
 import type { ModelProfile } from "./models";
 import { createRng, type Rng } from "./rng";
 
@@ -603,7 +604,8 @@ export class OrcaSimulation {
     const r = this.rng;
     switch (a.state) {
       case "planning":
-        a.pendingOut = a.role === "coordinator" ? 500 : r.int(300, 900);
+        a.pendingOut = think(a, a.role === "coordinator" ? 500 : r.int(300, 900), r);
+        if (a.deepThink) this.log("loop", "marathon", { tokens: fmtK(a.pendingOut) }, a.id, a.name);
         a.busy = callSeconds(a, a.pendingOut);
         break;
       case "tool_call":
@@ -665,7 +667,7 @@ export class OrcaSimulation {
         return;
       }
     }
-    let odds = toolSuccess(a.model, this.cfg.scenario.toolDifficulty);
+    let odds = toolSuccess(a.model, this.cfg.scenario.toolDifficulty, a.deepThink);
     const servers = this.lanes.filter((x) => x.status === "working" && x.spec.kind === "report").length;
     if (o.isolation === "shared" && l.spec.kind === "report" && servers > 1) {
       // Four dev servers in one folder: port 3000 is already in use.

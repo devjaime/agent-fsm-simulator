@@ -18,6 +18,32 @@ export interface LongContextPricing {
   priceOut: number;
 }
 
+/**
+ * A Loop Transformer runs a block of weight-shared layers more than once per token: more
+ * depth with the same parameters. Structure comes from the vendor; see each field for the rest.
+ */
+export interface LoopTransformer {
+  /** Layers that run once, before the looped block. */
+  prelude: number;
+  /** Weight-shared layers that run `passes` times. */
+  block: number;
+  /** Layers that run once, after the looped block. */
+  coda: number;
+  passes: number;
+  /** Tokens of KV cache each extra pass keeps, instead of a copy of the whole context. */
+  kvWindow: number;
+  /** Share of thinking tokens saved because reasoning moves into the loop (0..1). */
+  thinkingCut: number;
+  /** Game assumption: how much less a hard step hurts, thanks to the second pass (0..1). */
+  hardStepRelief: number;
+  /** Game assumption: chance that a thinking turn becomes "marathon thinking". */
+  marathonChance: number;
+  /** Game assumption: how many times longer a marathon is. */
+  marathonFactor: { min: number; max: number };
+  /** Game assumption: share of the remaining failure odds a marathon removes from the next step. */
+  marathonGain: number;
+}
+
 export interface ModelProfile {
   id: string;
   name: string;
@@ -34,6 +60,10 @@ export interface ModelProfile {
   priceOut: number;
   /** Higher rates for long prompts (OpenAI and Gemini bill this way). */
   longContext?: LongContextPricing;
+  /** Price of a cache read as a share of the input price. Default: 0.1. */
+  cacheRate?: number;
+  /** Set for looped architectures (GLM-5.4). */
+  loop?: LoopTransformer;
   /** Output tokens per simulated second. */
   speed: number;
   /** Fixed seconds of latency per model call. */
@@ -56,7 +86,7 @@ const CLAUDE = "https://platform.claude.com/docs/en/about-claude/models (cached 
 const OPENAI = "https://developers.openai.com/api/docs/models (reported Dec 2026)";
 const GEMINI = "https://www.morphllm.com/gemini-api-pricing (aggregator, Dec 2026 — 1M vs 2M context disputed)";
 const GEMINI4 = "https://aistudio.google.com/docs/pricing · https://aistudio.google.com/docs/models (official, Dec 2026)";
-const ZAI = "https://docs.z.ai/guides/overview/pricing (reported Dec 2026)";
+const ZAI = "https://docs.z.ai/guides/llm/glm-5.4 · https://docs.z.ai/guides/overview/pricing · https://huggingface.co/zai-org/GLM-5.4 (official, Dec 2026)";
 const CN = "https://devtk.ai/en/blog/chinese-ai-models-api-pricing-2026/ · https://convika.com/guides/chinese-ai-models/ (aggregators, Nov 2026)";
 
 export const DEFAULT_MODELS: readonly ModelProfile[] = [
@@ -136,13 +166,21 @@ export const DEFAULT_MODELS: readonly ModelProfile[] = [
     speed: 220, latency: 1, reliability: 0.84, loopTendency: 0.13, delegationSkill: 0.75,
     qualityHorizon: 200_000, toolCapacity: 70, specs: "reported", source: `${GEMINI} · promo price until 2026-12-31`,
   },
-  // ---- Chinese labs (reported)
+  // ---- Z.ai (official specs; loop structure from config.json, behavior from its docs)
   {
+    // First flagship Loop Transformer: layers 27-54 run twice. Speed is the documented peak-load
+    // rate (70-80 tok/s; up to 200 off-peak). Thinking is 10-14% shorter in Z.ai's 30B ablation,
+    // and "overly long marathon thinking" that improves accuracy is its documented limitation.
     id: "glm-5-4", name: "GLM-5.4 (Z.ai)", short: "GLM-5.4", vendor: "Zhipu / Z.ai", family: "chinese",
-    contextWindow: 1_000_000, maxOutput: 128_000, priceIn: 1.4, priceOut: 4.4,
-    speed: 50, latency: 2.5, reliability: 0.88, loopTendency: 0.1, delegationSkill: 0.8,
-    qualityHorizon: 250_000, toolCapacity: 80, specs: "reported", source: `${ZAI} · reported tendency to long thinking (lower speed here)`,
+    contextWindow: 1_048_576, maxOutput: 128_000, priceIn: 1.4, priceOut: 4.4, cacheRate: 0.26 / 1.4,
+    speed: 75, latency: 2.5, reliability: 0.88, loopTendency: 0.1, delegationSkill: 0.8,
+    qualityHorizon: 250_000, toolCapacity: 80, specs: "official", source: ZAI,
+    loop: {
+      prelude: 26, block: 28, coda: 24, passes: 2, kvWindow: 128, thinkingCut: 0.12,
+      hardStepRelief: 0.2, marathonChance: 0.05, marathonFactor: { min: 6, max: 14 }, marathonGain: 0.5,
+    },
   },
+  // ---- Other Chinese labs (reported)
   {
     id: "kimi-k3-1-pro", name: "Kimi K3.1 Pro", short: "Kimi K3.1", vendor: "Moonshot", family: "chinese",
     contextWindow: 1_000_000, maxOutput: 64_000, priceIn: 2, priceOut: 10,
@@ -185,6 +223,12 @@ export function findModel(models: readonly ModelProfile[], id: string): ModelPro
   const m = models.find((x) => x.id === id);
   if (!m) throw new Error(`Unknown model: ${id}`);
   return m;
+}
+
+/** USD of one request. Cache reads are billed at the model's cache rate. */
+export function requestCost(m: ModelProfile, tokens: { cached: number; fresh: number; out: number }): number {
+  const price = priceFor(m, tokens.cached + tokens.fresh);
+  return ((tokens.cached * (m.cacheRate ?? 0.1) + tokens.fresh) * price.in + tokens.out * price.out) / 1_000_000;
 }
 
 /** Input/output price that applies to a request of `inputTokens`. */

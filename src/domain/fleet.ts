@@ -1,7 +1,8 @@
 import { startupTokens, TOKENS, visibleToolCount, type HarnessSettings, type Hooks, type Loadout } from "./catalog";
 import { fmtK, pct, type EventKind, type FailReason, type Params, type RunStatus, type SimEvent } from "./engine";
 import { nextState, TERMINAL, transitionKey, type AgentEvent, type AgentState } from "./fsm";
-import { priceFor, type ModelProfile } from "./models";
+import { stepOdds, think, type Thinker } from "./loop";
+import { requestCost, type ModelProfile } from "./models";
 import { createRng, type Rng } from "./rng";
 
 /**
@@ -173,12 +174,11 @@ export interface TaskRow {
   history: { t: number; from: TaskStatus; event: TaskEvent; to: TaskStatus }[];
 }
 
-export interface FleetAgent {
+export interface FleetAgent extends Thinker {
   id: string;
   name: string;
   role: "dispatcher" | "worker";
   taskId: number;
-  model: ModelProfile;
   state: AgentState;
   busy: number;
   ctxBase: number;
@@ -487,7 +487,7 @@ export class FleetSimulation {
       workTotal: work, workDone: 0, turns: 0, repeatCount: 0, verifyFails: 0, loopTurns: 0, loops: 0, compactions: 0,
       tokensIn: 0, tokensOut: 0, cachedIn: 0, cost: 0,
       mistake: false, bug: false, duplicate: false, crashAt: null, throttled: 0,
-      pendingOut: 0, pendingResult: null, pendingBatch: 0,
+      deepThink: false, marathons: 0, pendingOut: 0, pendingResult: null, pendingBatch: 0,
       transitions: {}, lastTransition: null, failReason: null, spawnT: this.t, endT: null,
     };
     this.agents.push(a);
@@ -522,7 +522,7 @@ export class FleetSimulation {
     const r = this.rng;
     switch (a.state) {
       case "planning":
-        a.pendingOut = a.role === "dispatcher" ? 300 : r.int(300, 900);
+        a.pendingOut = think(a, a.role === "dispatcher" ? 300 : r.int(300, 900), r);
         a.busy = this.duration(a, a.pendingOut);
         break;
       case "tool_call":
@@ -575,7 +575,7 @@ export class FleetSimulation {
   }
 
   private successProb(a: FleetAgent): number {
-    const base = Math.pow(Math.min(0.99, a.model.reliability), 1 + this.cfg.scenario.toolDifficulty * 6);
+    const base = stepOdds(a.model, Math.min(0.99, a.model.reliability), this.cfg.scenario.toolDifficulty, a.deepThink);
     return Math.min(0.99, Math.max(0.05, base * this.toolFactor));
   }
 
@@ -873,8 +873,7 @@ export class FleetSimulation {
     a.tokensIn += input;
     a.cachedIn += cached;
     a.tokensOut += out;
-    const price = priceFor(a.model, input);
-    const callCost = ((cached * 0.1 + (input - cached)) * price.in + out * price.out) / 1_000_000;
+    const callCost = requestCost(a.model, { cached, fresh: input - cached, out });
     a.cost += callCost;
     this.cost += callCost;
     a.turns++;

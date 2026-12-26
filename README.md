@@ -186,12 +186,27 @@ Each model profile is tagged *official*, *reported* or *hypothetical*.
 | OpenAI | GPT-6.2 Astra, GPT-6.2 Sol | [OpenAI models](https://developers.openai.com/api/docs/models) (reported) |
 | Google | Gemini 4 Carbon, Gemini 4 Neon, Gemini 4 Hydrogen | [Gemini API pricing](https://aistudio.google.com/docs/pricing) and [models](https://aistudio.google.com/docs/models) (official) |
 | Google | Gemini 3.1 Pro, Gemini 3.8 Flash | [Gemini API pricing](https://www.morphllm.com/gemini-api-pricing), an aggregator (reported; 1M vs 2M context is disputed) |
-| Chinese labs | GLM 5.4, Kimi K3.1 Pro, Qwen 3.8 Max, DeepSeek V4.1 Flash, MiniMax M3 | [Z.ai pricing](https://docs.z.ai/guides/overview/pricing), [devtk.ai](https://devtk.ai/en/blog/chinese-ai-models-api-pricing-2026/), [convika.com](https://convika.com/guides/chinese-ai-models/) (reported) |
+| Z.ai | GLM-5.4 | [GLM-5.4 docs](https://docs.z.ai/guides/llm/glm-5.4), [pricing](https://docs.z.ai/guides/overview/pricing) and [config.json](https://huggingface.co/zai-org/GLM-5.4) (official) |
+| Chinese labs | Kimi K3.1 Pro, Qwen 3.8 Max, DeepSeek V4.1 Flash, MiniMax M3 | [devtk.ai](https://devtk.ai/en/blog/chinese-ai-models-api-pricing-2026/), [convika.com](https://convika.com/guides/chinese-ai-models/) (reported) |
 | Teaching | Small 128K | Hypothetical, to show overflow |
 
 - OpenAI and Gemini 3.1 Pro profiles include their long-context price tier; Gemini 4 has none.
 - Reliability, loop tendency, brief quality, speed, quality horizon and tool capacity are **game assumptions** chosen to show the dynamics. They are not benchmark results.
 - Every non-official number can be edited in the *Model lab*. Check vendor documentation before drawing conclusions.
+
+### GLM-5.4: a Loop Transformer
+
+GLM-5.4 runs its 28 middle layers twice with shared weights, so each token goes through 106 layer passes with the parameters of a 78-layer model. The simulator models what that changes for an agent:
+
+| Behavior | In the simulator | Basis |
+|---|---|---|
+| Reasoning moves into the loop | 12% fewer thinking tokens per turn | Z.ai reports 10–14% shorter output, measured on a 30B model |
+| Deeper reasoning helps long chains | Hard steps lose less success probability | Direction documented by Z.ai; the size (20%) is a game assumption |
+| "Marathon thinking" | 5% of thinking turns write 6–14× more tokens, then the next step gets better odds | Documented limitation; the numbers are game assumptions |
+| Speed | 75 tok/s | Documented peak-load rate (70–80; up to 200 off-peak) |
+| Cache reads | 18.6% of the input price ($0.26 vs $1.40 per 1M) | Official pricing; other models use 10% |
+
+The *Model lab* and the agent inspector draw the path of a token, and it lights up while the agent thinks.
 
 ## Architecture
 
@@ -202,6 +217,7 @@ src/
   domain/              simulation engine (pure, tested)
     fsm.ts             agent states and transitions
     engine.ts          tick-based single-agent simulation
+    loop.ts            Loop Transformer behavior (GLM-5.4)
     fleet.ts           fleet mode: task table, dispatcher, leases, rate limits
     agentcore.ts       shared agent bookkeeping for the swarm and Orca modes
     swarm.ts           swarm mode: attack-surface graph, substrate, chat, leaders
