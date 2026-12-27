@@ -5,7 +5,7 @@ import {
 } from "./fsm";
 import { importIntent } from "./package";
 import { Anonymizer, mapStrings, redactSecrets } from "./privacy";
-import { specificationFrom } from "./providers/draft";
+import { analysisCall, compileCall, manualRequest, specificationFrom, type ModelCall } from "./providers/draft";
 import type { FetchLike } from "./providers/http";
 import { createProvider, defaultProviderSettings, providerInfo } from "./providers/registry";
 import { ProviderError, type ProviderSettings } from "./providers/types";
@@ -44,13 +44,21 @@ export interface SessionState {
 const emptyDraft = (): SessionState["draft"] => ({ input: "", additionalContext: "", imports: [], language: "auto", taskType: "auto", targetHarness: "claude-code" });
 
 /** Exactly what would leave the page. The preview and the call use this same function. */
-export function prepareRequest(req: AnalysisRequest, o: SendOptions): { request: AnalysisRequest; anonymizer: Anonymizer } {
+export function prepare<T>(value: T, o: SendOptions): { value: T; anonymizer: Anonymizer } {
   const anonymizer = new Anonymizer();
   const change = (s: string) => {
     const safe = o.redact ? redactSecrets(s) : s;
     return o.anonymize ? anonymizer.apply(safe) : safe;
   };
-  return { request: mapStrings(req, change), anonymizer };
+  return { value: mapStrings(value, change), anonymizer };
+}
+
+/** A request about to leave the page. Headers are left out: they carry the key. */
+export interface Outgoing {
+  url: string;
+  body: unknown;
+  /** Personal values replaced by placeholders. */
+  anonymized: number;
 }
 
 /** Events that move the machine without changing what the specification is worth. */
@@ -165,9 +173,28 @@ export class CitripioSession {
 
   private async runAnalysis(req: AnalysisRequest, options: SendOptions, signal: AbortSignal): Promise<IntentSpecification> {
     if (!providerInfo(this.state.providerId).adapter) return this.provider().analyzeIntent(req);
-    const { request, anonymizer } = prepareRequest(req, options);
+    const { value: request, anonymizer } = prepare(req, options);
     const spec = mapStrings(await this.provider().analyzeIntent(request, { signal }), anonymizer.restore);
     return withRawMaterial(spec, req);
+  }
+
+  /** What a call would send and where. Null when the provider sends nothing; throws on a bad address. */
+  outgoing(kind: "analyze" | "compile", options: SendOptions): Outgoing | null {
+    const { adapter } = providerInfo(this.state.providerId);
+    const { spec, mode } = this.state;
+    if (!adapter || (kind === "compile" && !spec)) return null;
+    const build = <T,>(source: T, call: (v: T) => ModelCall): Outgoing => {
+      const { value, anonymizer } = prepare(source, options);
+      const settings = this.providerSettings(adapter.id);
+      const { url, body } = adapter.request({ ...settings, model: settings.model.trim() }, call(value));
+      return { url, body, anonymized: anonymizer.size };
+    };
+    return kind === "analyze" ? build(this.request(), analysisCall) : build(spec!, (v) => compileCall(v, mode));
+  }
+
+  /** Manual Harness Mode: the text to paste in the user's own client. */
+  manualText(options: SendOptions): string {
+    return manualRequest(prepare(this.request(), options).value);
   }
 
   private finishAnalysis(spec: IntentSpecification): void {
@@ -177,12 +204,12 @@ export class CitripioSession {
   }
 
   /** Manual Harness Mode: the answer the user brings back from their own client. */
-  importAnswer(text: string): boolean {
+  importAnswer(text: string, options: SendOptions = { redact: true, anonymize: false }): boolean {
     if (!this.state.draft.input.trim() || !this.can("submit")) return false;
     const req = this.request();
     let spec: IntentSpecification;
     try {
-      spec = specificationFrom(text, req);
+      spec = specificationFrom(prepare(req, options).anonymizer.restore(text), req);
     } catch (e) {
       this.set({ error: describe(e) });
       return false;
@@ -270,15 +297,11 @@ export class CitripioSession {
     if (!spec || !this.attempt("regenerate")) return;
     if (!options || !providerInfo(providerId).adapter) return this.settle(compilePrompt(spec, mode));
     const run = (this.running = new AbortController());
-    const anonymizer = new Anonymizer();
-    const hide = (s: string) => {
-      const safe = options.redact ? redactSecrets(s) : s;
-      return options.anonymize ? anonymizer.apply(safe) : safe;
-    };
+    const { value, anonymizer } = prepare(spec, options);
     let prompt: CompiledPrompt;
     let error: SessionError | null = null;
     try {
-      prompt = await this.provider().compilePrompt(mapStrings(spec, hide), { mode, signal: run.signal });
+      prompt = await this.provider().compilePrompt(value, { mode, signal: run.signal });
       prompt = { ...prompt, markdown: anonymizer.restore(prompt.markdown) };
     } catch (e) {
       error = describe(e);

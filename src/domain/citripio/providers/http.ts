@@ -116,3 +116,8 @@ function modelNames(json: unknown): string[] {
     .map((n) => n.replace(/^models\//, "").slice(0, 120))
     .slice(0, 200);
 }
+
+/** Tells the companion to stop. It closes its port and the page forgets the token. */
+export async function disconnectCompanion(url: string, token: string, fetchFn: FetchLike = (u, i) => fetch(u, i)): Promise<void> {
+  await send({ url: `${normalizeBaseUrl(url)}/disconnect`, headers: { authorization: `Bearer ${token}` }, body: {} }, fetchFn, token, undefined, 5_000);
+}

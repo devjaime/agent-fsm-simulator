@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   benchmarkFleetModel,
   benchmarkModel,
@@ -23,7 +23,7 @@ import type { FsmSubject } from "../ui/fsmView";
 import { loadoutFromScan, parseProfile } from "../domain/harness";
 import { cloneModels, findModel, type ModelProfile } from "../domain/models";
 import { applyOrcaSetup, defaultOrcaSettings, findOrcaScenario, isOrcaScenario, OrcaSimulation, type OrcaSettings } from "../domain/orca";
-import { applySetup, findScenario, SCENARIOS } from "../domain/scenarios";
+import { applySetup, findScenario, SCENARIOS, type Scenario } from "../domain/scenarios";
 import { applySwarmSetup, defaultSwarmSettings, findSwarmScenario, isSwarmScenario, SwarmSimulation, type SwarmSettings } from "../domain/swarm";
 import { drawOrcaChart, drawSwarmChart } from "../ui/modeCharts";
 import { OrcaGraphView } from "../ui/orcaGraph";
@@ -49,9 +49,13 @@ import { OrcaCard, OrcaInspector, OrcaMissionCard, OrcaOutcomeView, OrcaStatsBar
 import { SwarmCard, SwarmInspector, SwarmMissionCard, SwarmOutcomeView, SwarmStatsBar } from "./components/modes/SwarmPanels";
 import { FsmPanel } from "./components/right/FsmPanel";
 import { Inspector } from "./components/right/Inspector";
-import { TopBar } from "./components/TopBar";
+import { TopBar, type View } from "./components/TopBar";
 import { useI18n } from "./i18n";
 import { isFinished, useRunner } from "./useSimulation";
+
+const LabView = lazy(() => import("./lab/LabView"));
+const LAB_HASH = "#citripio";
+const viewFromHash = (): View => (location.hash === LAB_HASH ? "lab" : "sim");
 
 const HELP_SEEN_KEY = "agent-fsm-help-seen";
 const MAX_PROFILE_BYTES = 5_000_000;
@@ -89,7 +93,7 @@ const NO_IMPORT: ImportState = { profile: null, harnessId: null, error: null };
 const IDLE_SUBJECT: FsmSubject = { id: "none", state: "idle", transitions: {}, lastTransition: null };
 
 /** Mission setup (its naive harness), with the imported harness on top when there is one. */
-function setupFor(missionId: string, imp: ImportState): Setup {
+function setupFor(missionId: string, imp: ImportState, custom?: Scenario): Setup {
   const rest = { fleet: defaultFleetSettings(), swarm: defaultSwarmSettings(), orca: defaultOrcaSettings() };
   const l = defaultLoadout();
   const st = defaultSettings();
@@ -98,7 +102,7 @@ function setupFor(missionId: string, imp: ImportState): Setup {
     mode === "fleet" ? { ...rest, ...applyFleetSetup(findFleetScenario(missionId), l, st, rest.fleet) }
     : mode === "swarm" ? { ...rest, ...applySwarmSetup(findSwarmScenario(missionId), l, st, rest.swarm) }
     : mode === "orca" ? { ...rest, ...applyOrcaSetup(findOrcaScenario(missionId), l, st, rest.orca) }
-    : { ...rest, ...applySetup(findScenario(missionId), l, st) };
+    : { ...rest, ...applySetup(custom ?? findScenario(missionId), l, st) };
   const scan = imp.profile?.harnesses.find((h) => h.harness === imp.harnessId);
   return { ...next, loadout: scan ? loadoutFromScan(scan, next.loadout) : next.loadout };
 }
@@ -134,12 +138,17 @@ export function App() {
   const [selectedId, setSelectedId] = useState("main");
   const [onlySelected, setOnlySelected] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
+  const [view, setView] = useState<View>(viewFromHash);
+  // Once opened, the lab stays mounted so switching sections does not lose the work in it.
+  const [labOpened, setLabOpened] = useState(view === "lab");
+  const [custom, setCustom] = useState<readonly Scenario[]>([]);
   const benchToken = useRef(0);
 
   const mode = modeOf(missionId);
   const isFleet = mode === "fleet";
   const orch = findModel(models, orchId);
   const sub = subId === "same" ? orch : findModel(models, subId);
+  const soloScenario = useCallback((id: string) => custom.find((s) => s.id === id) ?? findScenario(id), [custom]);
 
   const sim = useMemo<Run>(() => {
     if (isFleetScenario(missionId)) {
@@ -154,12 +163,12 @@ export function App() {
       return new OrcaSimulation({ scenario: findOrcaScenario(missionId), coordinatorModel: orch, agentModel: sub, loadout, settings, orca, seed });
     }
     return new Simulation({
-      scenario: findScenario(missionId), orchestratorModel: orch, subagentModel: sub,
+      scenario: soloScenario(missionId), orchestratorModel: orch, subagentModel: sub,
       loadout: structuredClone(loadout), settings: { ...settings }, seed,
     });
     // runKey forces a fresh run with the same config.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [missionId, orch, sub, loadout, settings, fleet, swarm, orca, seed, runKey]);
+  }, [missionId, orch, sub, loadout, settings, fleet, swarm, orca, seed, runKey, soloScenario]);
 
   const onFinish = useCallback((s: Run) => {
     setTimeout(() => setModal((m) => m ?? { kind: "outcome", sim: s }), 500);
@@ -167,7 +176,21 @@ export function App() {
   const { playing, setPlaying, step } = useRunner<Run>(sim, speed, onFinish);
 
   useEffect(() => {
-    if (!helpSeenBefore()) setModal({ kind: "help" });
+    if (viewFromHash() === "sim" && !helpSeenBefore()) setModal({ kind: "help" });
+  }, []);
+  useEffect(() => {
+    const onHash = () => setView(viewFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  useEffect(() => {
+    if (view !== "lab") return;
+    setLabOpened(true);
+    setPlaying(false);
+  }, [view, setPlaying]);
+  const goTo = useCallback((v: View) => {
+    history.pushState(null, "", v === "lab" ? LAB_HASH : `${location.pathname}${location.search}`);
+    setView(v);
   }, []);
   useEffect(() => setSelectedId(firstSelection(sim)), [sim]);
 
@@ -180,11 +203,11 @@ export function App() {
 
   const applyMission = (id: string, nextImp: ImportState = imp) => {
     setMissionId(id);
-    setSetup(setupFor(id, nextImp));
+    setSetup(setupFor(id, nextImp, custom.find((s) => s.id === id)));
   };
   const changeImport = (nextImp: ImportState) => {
     setImp(nextImp);
-    setSetup(setupFor(missionId, nextImp));
+    setSetup(setupFor(missionId, nextImp, custom.find((s) => s.id === missionId)));
   };
 
   const importFile = async (f: File) => {
@@ -229,7 +252,7 @@ export function App() {
       const input = { scenario: findFleetScenario(missionId), loadout, settings, fleet, seeds: seedsFrom(seed, FLEET_BENCH_SEEDS) };
       run((m) => benchmarkFleetModel(input, m), (rows, progress) => setModal({ kind: "fbench", rows, progress }));
     } else {
-      const input = { scenario: findScenario(missionId), loadout, settings, subagentModel: fixedSub, seeds: seedsFrom(seed, BENCH_SEEDS) };
+      const input = { scenario: soloScenario(missionId), loadout, settings, subagentModel: fixedSub, seeds: seedsFrom(seed, BENCH_SEEDS) };
       run((m) => benchmarkModel(input, m), (rows, progress) => setModal({ kind: "bench", rows, progress }));
     }
   };
@@ -246,7 +269,15 @@ export function App() {
     if (a === "bench") runBenchmark();
   };
 
+  /** Two prompts from Citripio Lab become scenarios. The current harness and models stay as they are. */
+  const openPrompts = (scenarios: readonly Scenario[]) => {
+    setCustom(scenarios);
+    setMissionId(scenarios[0].id);
+    goTo("sim");
+  };
+
   useEffect(() => {
+    if (view !== "sim") return;
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).matches("input, select, textarea")) return;
       if (e.code === "Space") {
@@ -258,7 +289,7 @@ export function App() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [togglePlay, step, reset, closeModal]);
+  }, [view, togglePlay, step, reset, closeModal]);
 
   const editModel = (m: ModelProfile) => setModels((ms) => ms.map((x) => (x.id === m.id ? m : x)));
   const setLoadout = (l: Loadout) => setSetup((s) => ({ ...s, loadout: l }));
@@ -269,7 +300,17 @@ export function App() {
 
   return (
     <>
+      {labOpened && (
+        <div className="lab-root" hidden={view !== "lab"}>
+          <Suspense fallback={<p className="lab-loading">{t("nav.loading")}</p>}>
+            <LabView onView={goTo} model={orch} subagentModel={sub} loadout={loadout} settings={settings} seed={seed} onSimulate={openPrompts} />
+          </Suspense>
+        </div>
+      )}
+      {view === "sim" && <>
       <TopBar
+        onView={goTo}
+        custom={custom}
         models={models}
         scenarioId={missionId}
         orchId={orchId}
@@ -362,6 +403,7 @@ export function App() {
           {modal.kind === "fbench" && <FleetBenchView scenario={findFleetScenario(missionId)} rows={modal.rows} progress={modal.progress} onClose={closeModal} />}
         </Modal>
       )}
+      </>}
     </>
   );
 }

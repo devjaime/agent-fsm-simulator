@@ -1,12 +1,23 @@
-import type { AgentEvent } from "../domain/fsm";
-import { STATES, TRANSITIONS, transitionKey, type AgentState } from "../domain/fsm";
+import { STATES, TRANSITIONS, type AgentState } from "../domain/fsm";
 
-/** What the diagram needs from an agent: works for solo agents and fleet task agents. */
-export interface FsmSubject {
+/** What the diagram needs from an agent: works for solo agents, fleet task agents and Citripio. */
+export interface FsmSubject<S extends string = AgentState> {
   id: string;
-  state: AgentState;
+  state: S;
   transitions: Record<string, number>;
-  lastTransition: { from: AgentState; event: AgentEvent; to: AgentState; t: number } | null;
+  lastTransition: { from: S; event: string; to: S; t: number } | null;
+}
+
+/** A state machine to draw. */
+export interface FsmDiagram<S extends string> {
+  states: readonly S[];
+  /** "*" edges and side exits are drawn only once taken. */
+  transitions: readonly { from: S | "*"; event: string; to: S; side?: true }[];
+  /** Normalized position of each state. */
+  pos: Record<S, readonly [number, number]>;
+  colors: Record<S, string>;
+  /** Prefix of the translation keys. */
+  labels: string;
 }
 import { t } from "./i18n";
 import { fitCanvas, STATE_COLORS, UI, withAlpha } from "./theme";
@@ -26,30 +37,33 @@ const POS: Record<AgentState, [number, number]> = {
   failed: [0.84, 0.95],
 };
 
+const AGENT_DIAGRAM: FsmDiagram<AgentState> = { states: STATES.map((s) => s.id), transitions: TRANSITIONS, pos: POS, colors: STATE_COLORS, labels: "state" };
+
 const NODE_W = 84;
 const NODE_H = 24;
 const HIGHLIGHT_MS = 1400;
 
-/** Live diagram of the agent FSM: current state glows, edges thicken with use. */
-export class FsmView {
+/** Live diagram of a state machine: current state glows, edges thicken with use. */
+export class FsmView<S extends string = AgentState> {
   private lastSeen = new Map<string, { key: string; start: number }>();
 
-  constructor(private readonly canvas: HTMLCanvasElement) {}
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly diagram: FsmDiagram<S> = AGENT_DIAGRAM as unknown as FsmDiagram<S>) {}
 
   reset(): void {
     this.lastSeen.clear();
   }
 
-  draw(agent: FsmSubject, now: number): void {
+  draw(agent: FsmSubject<S>, now: number): void {
+    const { states, transitions, pos, colors, labels } = this.diagram;
     const { ctx, w, h } = fitCanvas(this.canvas);
     ctx.clearRect(0, 0, w, h);
     const pad = { x: NODE_W / 2 + 6, y: NODE_H / 2 + 6 };
-    const at = (s: AgentState) => ({ x: pad.x + POS[s][0] * (w - pad.x * 2), y: pad.y + POS[s][1] * (h - pad.y * 2) });
+    const at = (s: S) => ({ x: pad.x + pos[s][0] * (w - pad.x * 2), y: pad.y + pos[s][1] * (h - pad.y * 2) });
 
     let highlightKey: string | null = null;
     if (agent.lastTransition) {
       const lt = agent.lastTransition;
-      const key = transitionKey(lt.from, lt.event, lt.to);
+      const key = `${lt.from}|${lt.event}|${lt.to}`;
       const seen = this.lastSeen.get(agent.id);
       const stamp = `${key}@${lt.t}`;
       if (!seen || seen.key !== stamp) this.lastSeen.set(agent.id, { key: stamp, start: now });
@@ -58,16 +72,17 @@ export class FsmView {
     }
 
     // Edges: declared transitions + wildcard transitions this agent actually took.
-    const edges: { from: AgentState; to: AgentState; key: string; count: number; event: string }[] = [];
-    for (const t of TRANSITIONS) {
+    const edges: { from: S; to: S; key: string; count: number; event: string }[] = [];
+    for (const t of transitions) {
       if (t.from === "*") {
         for (const [key, count] of Object.entries(agent.transitions)) {
-          const [from, event, to] = key.split("|") as [AgentState, string, AgentState];
+          const [from, event, to] = key.split("|") as [S, string, S];
           if (event === t.event && to === t.to) edges.push({ from, to, key, count, event });
         }
         continue;
       }
-      const key = transitionKey(t.from, t.event, t.to);
+      const key = `${t.from}|${t.event}|${t.to}`;
+      if (t.side && !agent.transitions[key]) continue;
       edges.push({ from: t.from, to: t.to, key, count: agent.transitions[key] ?? 0, event: t.event });
     }
 
@@ -76,7 +91,7 @@ export class FsmView {
       const b = at(e.to);
       const hot = e.key === highlightKey;
       const used = e.count > 0;
-      const color = hot ? "#ffffff" : used ? withAlpha(STATE_COLORS[e.to], 0.75) : "#2c323b";
+      const color = hot ? "#ffffff" : used ? withAlpha(colors[e.to], 0.75) : "#2c323b";
       const width = hot ? 3 : used ? Math.min(5, 1 + Math.log2(1 + e.count)) : 1;
       if (e.from === e.to) {
         drawSelfLoop(ctx, a, color, width);
@@ -94,12 +109,12 @@ export class FsmView {
       visited.add(from);
       visited.add(to);
     }
-    for (const s of STATES) {
-      const p = at(s.id);
-      const current = s.id === agent.state;
-      const color = STATE_COLORS[s.id];
-      ctx.fillStyle = current ? withAlpha(color, 0.9) : visited.has(s.id) ? withAlpha(color, 0.16) : "#161a20";
-      ctx.strokeStyle = current ? "#ffffff" : visited.has(s.id) ? color : "#2c323b";
+    for (const s of states) {
+      const p = at(s);
+      const current = s === agent.state;
+      const color = colors[s];
+      ctx.fillStyle = current ? withAlpha(color, 0.9) : visited.has(s) ? withAlpha(color, 0.16) : "#161a20";
+      ctx.strokeStyle = current ? "#ffffff" : visited.has(s) ? color : "#2c323b";
       ctx.lineWidth = current ? 2 : 1;
       if (current) {
         ctx.shadowColor = color;
@@ -109,11 +124,11 @@ export class FsmView {
       ctx.fill();
       ctx.stroke();
       ctx.shadowBlur = 0;
-      ctx.fillStyle = current ? "#0d0f13" : visited.has(s.id) ? UI.text : UI.muted;
+      ctx.fillStyle = current ? "#0d0f13" : visited.has(s) ? UI.text : UI.muted;
       ctx.font = `${current ? 700 : 500} 11px ui-sans-serif, system-ui`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(t(`state.${s.id}`), p.x, p.y + 0.5);
+      ctx.fillText(t(`${labels}.${s}`), p.x, p.y + 0.5);
       ctx.textBaseline = "alphabetic";
     }
 

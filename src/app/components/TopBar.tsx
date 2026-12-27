@@ -3,14 +3,41 @@ import { FLEET_SCENARIOS } from "../../domain/fleet";
 import { ORCA_SCENARIOS } from "../../domain/orca";
 import { SWARM_SCENARIOS } from "../../domain/swarm";
 import type { Mode } from "../App";
-import { SCENARIOS } from "../../domain/scenarios";
+import { SCENARIOS, type Scenario } from "../../domain/scenarios";
 import { scText } from "../../ui/i18n";
 import { useI18n } from "../i18n";
 
 export const SPEEDS = [2, 5, 10, 25, 60, 150];
 const FAMILIES: ModelFamily[] = ["claude", "openai", "google", "chinese", "hypothetical"];
 
+export type View = "sim" | "lab";
+
+/** Brand and section switch, shared by both sections. */
+export function Brand({ view, onView }: { view: View; onView: (v: View) => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="brand">
+      <span className="logo">◉→◉</span>
+      <div>
+        <h1>Agent FSM Simulator</h1>
+        <p>{t("app.subtitle")}</p>
+      </div>
+      <nav className="nav" aria-label={t("nav.label")}>
+        <a href="#" id="nav-sim" aria-current={view === "sim" ? "page" : undefined} onClick={(e) => { e.preventDefault(); onView("sim"); }}>
+          {t("nav.sim")}
+        </a>
+        <a href="#citripio" id="nav-lab" aria-current={view === "lab" ? "page" : undefined} onClick={(e) => { e.preventDefault(); onView("lab"); }}>
+          {t("nav.lab")} <small>{t("nav.experimental")}</small>
+        </a>
+      </nav>
+    </div>
+  );
+}
+
 interface Props {
+  onView: (v: View) => void;
+  /** Scenarios sent from Citripio Lab, shown next to the built-in ones. */
+  custom: readonly Scenario[];
   models: ModelProfile[];
   scenarioId: string;
   orchId: string;
@@ -32,7 +59,7 @@ interface Props {
   onHelp: () => void;
 }
 
-const GROUPS = [
+const GROUPS: { key: string; list: readonly { id: string; title: string }[] }[] = [
   { key: "group.solo", list: SCENARIOS },
   { key: "group.fleet", list: FLEET_SCENARIOS },
   { key: "group.swarm", list: SWARM_SCENARIOS },
@@ -66,18 +93,12 @@ export function TopBar(p: Props) {
 
   return (
     <header className="topbar">
-      <div className="brand">
-        <span className="logo">◉→◉</span>
-        <div>
-          <h1>Agent FSM Simulator</h1>
-          <p>{t("app.subtitle")}</p>
-        </div>
-      </div>
+      <Brand view="sim" onView={p.onView} />
       <div className="controls">
         <label>
           <span>{t("ctl.scenario")}</span>{" "}
           <select id="scenario" value={p.scenarioId} onChange={(e) => p.onScenario(e.target.value)}>
-            {GROUPS.map((g) => (
+            {(p.custom.length ? [...GROUPS, { key: "group.citripio", list: p.custom }] : GROUPS).map((g) => (
               <optgroup key={g.key} label={t(g.key)}>
                 {g.list.map((s) => (
                   <option key={s.id} value={s.id}>

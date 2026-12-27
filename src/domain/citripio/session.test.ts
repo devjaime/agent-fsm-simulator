@@ -133,7 +133,10 @@ describe("session", () => {
     s.setProviderSettings("custom", { baseUrl: "https://ai.example" });
     const input = `Avisa a ana@example.com con la clave ${key}`;
     s.setDraft({ input });
+    const preview = s.outgoing("analyze", { redact: true, anonymize: true })!;
     await s.analyze({ redact: true, anonymize: true });
+    expect(body).toBe(JSON.stringify(preview.body));
+    expect(preview.anonymized).toBe(1);
     expect(body).not.toContain("ana@example.com");
     expect(body).not.toContain(key);
     expect(s.getState().spec).toMatchObject({ primaryIntent: "Avisar a ana@example.com", originalInput: input });
@@ -147,6 +150,17 @@ describe("session", () => {
     expect(s.getState()).toMatchObject({ machine: { state: "IDLE" }, error: { code: "invalid_response" } });
     expect(s.importAnswer(JSON.stringify({ language: "es", taskType: "software", primaryIntent: "Mejorar", statements: [], assumptions: [], missingContext: [], ambiguities: [], risks: [] }))).toBe(true);
     expect(stateOf(s)).toBe("HUMAN_REVIEW");
+  });
+
+  it("anonymizes the manual request and restores the answer", () => {
+    const s = make();
+    const o = { redact: true, anonymize: true };
+    s.setProvider("manual");
+    s.setDraft({ input: "Avisa a ana@example.com" });
+    expect(s.manualText(o)).toContain("[EMAIL_1]");
+    expect(s.manualText(o)).not.toContain("ana@example.com");
+    s.importAnswer(JSON.stringify({ language: "es", taskType: "general", primaryIntent: "Avisar a [EMAIL_1]", statements: [], assumptions: [], missingContext: [], ambiguities: [], risks: [] }), o);
+    expect(s.getState().spec!.primaryIntent).toBe("Avisar a ana@example.com");
   });
 
   it("reopens a package in review with everything it had", async () => {

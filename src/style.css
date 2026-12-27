@@ -57,6 +57,17 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
   font-family: ui-monospace, monospace; font-weight: 700; color: var(--accent);
   background: #10253a; border: 1px solid #1c3d5a; border-radius: 8px; padding: 6px 8px;
 }
+.nav { display: flex; gap: 4px; margin-left: 8px; }
+.nav a {
+  color: var(--muted); text-decoration: none; border: 1px solid transparent; border-radius: 8px; padding: 6px 10px; font-weight: 600; white-space: nowrap;
+}
+.nav a:hover { color: var(--text); background: var(--panel-2); }
+.nav a[aria-current] { color: var(--text); background: var(--panel-2); border-color: var(--line); }
+.nav small { font-size: 10px; font-weight: 600; color: #c0eb3f; margin-left: 3px; }
+.nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lab-root { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.lab-root[hidden] { display: none; }
+.lab-loading { padding: 24px; color: var(--muted); }
 .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .controls label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
 .btn-group { display: flex; gap: 4px; }
@@ -79,7 +90,7 @@ label.inline { display: inline-flex; align-items: center; gap: 4px; text-transfo
 
 .card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 11px; margin-bottom: 10px; }
 .card h2 { margin: 2px 0 4px; font-size: 16px; }
-.prompt { margin: 0 0 8px; color: #c5d0db; font-style: italic; }
+.prompt { margin: 0 0 8px; color: #c5d0db; font-style: italic; max-height: 180px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .stars-goal { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .stars-goal span { background: #2b2410; color: #ffd43b; border: 1px solid #4a3d12; border-radius: 999px; padding: 2px 8px; font-size: 11px; }
 .small-btn { padding: 4px 8px; font-size: 12px; }
