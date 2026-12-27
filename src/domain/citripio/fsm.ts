@@ -80,7 +80,7 @@ export interface CitripioLimits {
   maxRegenerations: number;
 }
 
-export const DEFAULT_LIMITS: CitripioLimits = { maxClarifications: 3, maxRetries: 2, maxRegenerations: 5 };
+export const DEFAULT_LIMITS: CitripioLimits = { maxClarifications: 3, maxRetries: 2, maxRegenerations: 10 };
 
 type Counter = "clarifications" | "retries" | "regenerations";
 const COUNTED: Partial<Record<CitripioEvent, { counter: Counter; limit: keyof CitripioLimits }>> = {
