@@ -170,7 +170,7 @@ Funciona sin conexión, con reglas. También puedes conectar una clave de API, u
 
 [**▶ Ver la demo**](docs/citripio-demo.es.mp4) ([en inglés](docs/citripio-demo.en.mp4)): de un pedido de una línea a un paquete y una ejecución simulada, con el motor offline. El grabador comprueba cada paso y falla si la página envía algo fuera de su propio sitio.
 
-> **Experimental.** Las conexiones con OpenAI, Anthropic, Gemini, Ollama y LM Studio solo se probaron con respuestas simuladas, y Codex solo con un modelo local falso. Consulta [qué se probó](docs/citripio/providers.md#what-was-tested) (en inglés).
+> **Experimental.** Las conexiones con OpenAI, Anthropic, Gemini, Ollama y LM Studio solo se probaron con respuestas simuladas. Codex también se probó con una sesión real de ChatGPT, con un único pedido corto. Consulta [qué se probó](docs/citripio/providers.md#what-was-tested) (en inglés).
 
 Más información, en inglés: [arquitectura](docs/citripio/architecture.md) · [proveedores](docs/citripio/providers.md) · [privacidad](docs/citripio/privacy.md) · [ejemplos](docs/citripio/examples.md)
 

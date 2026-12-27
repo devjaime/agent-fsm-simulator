@@ -170,7 +170,7 @@ It works offline, using rules. You can also connect an API key, a local model or
 
 [**▶ Watch the demo**](docs/citripio-demo.en.mp4) ([in Spanish](docs/citripio-demo.es.mp4)): from a one-line request to an exported package and a simulated run, using the offline engine. The recording script checks each step and fails if the page sends anything to another site.
 
-> **Experimental.** The connections to OpenAI, Anthropic, Gemini, Ollama and LM Studio have only been tested with simulated responses, and Codex only with a fake local model. See [what was tested](docs/citripio/providers.md#what-was-tested).
+> **Experimental.** The connections to OpenAI, Anthropic, Gemini, Ollama and LM Studio have only been tested with simulated responses. Codex was also tested with a real ChatGPT sign-in, on one short request. See [what was tested](docs/citripio/providers.md#what-was-tested).
 
 Read more: [architecture](docs/citripio/architecture.md) · [providers](docs/citripio/providers.md) · [privacy](docs/citripio/privacy.md) · [examples](docs/citripio/examples.md)
 

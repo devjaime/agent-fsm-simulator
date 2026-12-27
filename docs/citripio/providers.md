@@ -30,7 +30,7 @@ A chat subscription does not include API credit.
 | OpenAI, Anthropic, Gemini | request, response, errors | **not tested** |
 | Ollama, LM Studio, OpenAI-compatible | request, response, errors | **not tested** |
 | Custom | request, response, errors | browser call to a local mock server |
-| Codex companion | security rules, protocol, abort on tool use | codex-cli 0.166.0: "not signed in", disconnect, and full turns against a fake local model, with attempts to run MCP tools, commands and patches. **No turn with an OpenAI model** |
+| Codex companion | security rules, protocol, abort on tool use | codex-cli 0.166.0: "not signed in", disconnect, and full turns against a fake local model, with attempts to run MCP tools, commands and patches. On 2026-12-27, with a real ChatGPT sign-in on macOS: two analyses and one compilation of one short Spanish request, a cancel and a disconnect mid-analysis |
 
 "Verify" in the app calls an endpoint that lists models. It spends no tokens and sends none of your text.
 
@@ -53,7 +53,7 @@ Paste the temporary token it prints. Options: `--port`, `--minutes` and `--origi
 - It offers four operations: health, analyze, compile and disconnect. No request can set a command, a path or an option.
 - It starts Codex in an empty temporary folder, with tools disabled and a read-only sandbox. If a tool runs anyway, it stops the turn. A read-only sandbox can still read files, which is why tools are disabled.
 - For its own turns, it turns off the MCP servers and the `notify` program from your Codex configuration. If an MCP server starts anyway, it stops the turn.
-- Codex still adds your global `AGENTS.md` (in `CODEX_HOME`) to what it sends to OpenAI, as in any Codex session. The preview in the lab cannot show it.
+- Codex still adds your global `AGENTS.md` (in `CODEX_HOME`) to what it sends to OpenAI, as in any Codex session, along with the list of your skills. The preview in the lab cannot show them. They use up part of your plan's limits, and may affect the wording of the answers.
 - It never opens or returns your Codex credentials. Error messages have keys in common formats removed, and are cut off where a local path starts.
 - It ignores `AGENTS.md` files and `.codex` folders in the parents of that temporary folder, which other users may be able to write.
 - It stops after 30 minutes, on Ctrl+C, when you close the terminal, from the page, or after 20 wrong tokens. Any Codex process still running is ended with it. The exception is a forced kill (`kill -9`), which no program can handle: a turn in progress may go on until it finishes.
