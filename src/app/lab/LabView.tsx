@@ -156,7 +156,7 @@ function LabShell({ onView, setup, tab, dialog, setDialog, notice, scenario, pen
               </button>
             ))}
           </div>
-          <div className="lab-tabpanel" role="tabpanel" id="lab-tabpanel" aria-labelledby={`lab-tab-${tab}`}>
+          <div key={tab} className="lab-tabpanel" role="tabpanel" id="lab-tabpanel" aria-labelledby={`lab-tab-${tab}`}>
             {tab === "analysis" && <AnalysisPanel />}
             {tab === "flow" && <FlowPanel />}
             {tab === "quality" && <QualityPanel />}

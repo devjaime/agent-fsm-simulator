@@ -55,7 +55,7 @@
 .field select { width: 100%; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; }
-.lab-input > .cta, .manual > .cta { width: 100%; padding: 10px; margin-top: 6px; }
+.lab-input > .cta, .lab-input .manual > .cta { width: 100%; padding: 10px; margin-top: 6px; }
 .dictation { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
 .dictation button { flex-shrink: 0; }
 .dictation small { font-size: 10.5px; line-height: 1.3; }
@@ -67,11 +67,11 @@
 .bad-note { border-color: #5a1e27; background: #2c1217; color: #ffa8a8; }
 .attachments, .history, .provider-list, .file-list ul, .lab-section ul { list-style: none; padding: 0; margin: 0; }
 .attachments li { display: flex; justify-content: space-between; border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; margin-bottom: 4px; overflow-wrap: anywhere; }
-.manual { border: 1px solid #56701a; border-radius: 10px; padding: 10px; }
-.manual p { margin: 0 0 6px; }
-.manual ol { padding-left: 18px; margin: 6px 0; }
-.manual li { margin-bottom: 8px; line-height: 1.45; }
-.manual textarea { font-family: ui-monospace, monospace; font-size: 11px; }
+.lab-input .manual { border: 1px solid #56701a; border-radius: 10px; padding: 10px; }
+.lab-input .manual p { margin: 0 0 6px; }
+.lab-input .manual ol { padding-left: 18px; margin: 6px 0; }
+.lab-input .manual li { margin-bottom: 8px; line-height: 1.45; }
+.lab-input .manual textarea { font-family: ui-monospace, monospace; font-size: 11px; }
 
 .lab-section { border-top: 1px solid var(--line); padding: 10px 0; }
 .count { margin-left: 6px; color: var(--muted); font-weight: 400; font-size: 11px; }
