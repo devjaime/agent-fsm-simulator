@@ -1,5 +1,7 @@
 <div align="center">
 
+**English** · [Español](README.es.md)
+
 # Agent FSM Simulator
 
 **Watch AI coding agents, subagents, 1000-agent fleets, agent swarms and git-worktree fleets run as finite state machines.**
@@ -13,7 +15,7 @@ See context fill up, delegation waves, compactions, loops, rate limits and cost,
 [![Tested with Vitest](https://img.shields.io/badge/tested%20with-Vitest-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
-[**Try it live →**](https://agent-fsm-simulator.vercel.app) · [**▶ Watch the 2½-minute tour**](docs/demo.mp4) (Spanish UI)
+[**Try it live →**](https://agent-fsm-simulator.vercel.app) · [**▶ Watch the 2½-minute tour**](docs/demo.mp4) (Spanish UI) · [**▶ See Citripio Lab in action**](docs/citripio-demo.en.mp4)
 
 <img src="docs/screenshot-solo.png" alt="An Opus orchestrator delegating a research task to four Sonnet subagents, with each agent's context ring, the state-machine diagram and the context timeline" width="100%" />
 
@@ -61,6 +63,7 @@ Then open http://localhost:5173.
 | `npm run scan` | Snapshot your local agent harness into `harness-profile.json` |
 | `npm run companion` | Optional: let Citripio Lab use your own Codex sign-in, on this computer only |
 | `npm run record` | Re-record the tour video and fleet screenshot in `docs/` |
+| `npm run record:lab` | Re-record the Citripio Lab video in `docs/` |
 
 ## How to play
 
@@ -165,6 +168,10 @@ Open **Citripio Lab** in the top bar (or add `#citripio` to the address).
 
 It works offline with rules. You can also connect an API key, a local model, Codex through a local companion, or carry the request to your own client by hand. Nothing is sent before you see it.
 
+[**▶ Watch the demo**](docs/citripio-demo.en.mp4) ([in Spanish](docs/citripio-demo.es.mp4)): from a one-line request to a package and a simulated run, with the offline engine. The recorder checks each step and fails if the page sends anything outside its own site.
+
+> **Experimental.** The connections to OpenAI, Anthropic, Gemini, Ollama and LM Studio are tested with simulated responses only, and Codex only with a fake local model. See [what was tested](docs/citripio/providers.md#what-was-tested).
+
 Read more: [architecture](docs/citripio/architecture.md) · [providers](docs/citripio/providers.md) · [privacy](docs/citripio/privacy.md) · [examples](docs/citripio/examples.md)
 
 ## Simulate your own harness
@@ -257,6 +264,7 @@ scripts/
   scan-harness.mjs     local harness scanner (Node, no dependencies)
   citripio-companion/  optional loopback bridge to Codex for Citripio Lab
   record-demo.mjs      records docs/demo.mp4 and docs/screenshot-fleet.png (Playwright)
+  record-citripio.mjs  records and checks the Citripio Lab demo (docs/citripio-demo.<lang>.mp4)
 ```
 
 ## Recording the demo
@@ -267,6 +275,7 @@ scripts/
 npm run record                                  # Spanish tour against the live site
 npm run record -- --lang en                     # English UI and captions
 npm run record -- --url http://localhost:5173   # against your dev server
+npm run record:lab -- --lang en                 # Citripio Lab demo, same options
 ```
 
 Without Chrome, run `npx playwright install chromium` and add `--channel chromium`.
