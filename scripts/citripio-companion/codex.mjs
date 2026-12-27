@@ -20,6 +20,8 @@ export const CODEX_ARGS = [
   "app-server", ...DISABLED.flatMap((f) => ["-c", `features.${f}=false`]), "-c", 'web_search="disabled"',
   // The user's own notifier is a program that Codex runs when a turn ends.
   "-c", "notify=[]",
+  // Codex looks for AGENTS.md and .codex in the parent folders, and other users can write to a shared /tmp.
+  "-c", "project_root_markers=[]", "-c", "project_doc_max_bytes=0",
 ];
 
 /**
@@ -46,6 +48,32 @@ const HARMLESS = new Set(["userMessage", "agentMessage", "reasoning", "plan", "c
 /** Codex reads its own login. The companion never opens, copies or returns it. */
 const ENV = ["PATH", "HOME", "CODEX_HOME", "LANG", "LC_ALL", "TMPDIR", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "SystemRoot", "HTTPS_PROXY", "NO_PROXY"];
 
+const GRACE_MS = 1_000;
+
+/**
+ * Ends Codex and whatever it started. The npm `codex` is a script that runs the real program, so the
+ * whole process group is signalled, and killed if it is still there after a moment.
+ */
+function terminate(child) {
+  const signal = (name) => {
+    if (!child.pid || process.platform === "win32") return child.kill(name);
+    try {
+      return process.kill(-child.pid, name);
+    } catch (e) {
+      // macOS answers EPERM for a group whose processes are ending.
+      return e.code === "EPERM";
+    }
+  };
+  if (!signal("SIGTERM") || !child.pid) return;
+  const started = Date.now();
+  const poll = setInterval(() => {
+    if (!signal(0)) return clearInterval(poll);
+    if (Date.now() - started < GRACE_MS) return;
+    clearInterval(poll);
+    signal("SIGKILL");
+  }, 50);
+}
+
 /**
  * One short-lived `codex app-server` per operation, spoken to over stdio (JSON-RPC lines).
  * The command and its arguments are fixed: nothing from a request reaches them.
@@ -54,7 +82,7 @@ export function createCodexRunner({ spawn = nodeSpawn, timeoutMs = 180_000, comm
   async function session(work, signal) {
     const cwd = mkdtempSync(join(tmpdir(), "citripio-"));
     const env = Object.fromEntries(ENV.filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]]));
-    const child = spawn(command, CODEX_ARGS, { cwd, env, shell: false, stdio: ["pipe", "pipe", "ignore"] });
+    const child = spawn(command, CODEX_ARGS, { cwd, env, shell: false, detached: process.platform !== "win32", stdio: ["pipe", "pipe", "ignore"] });
     const pending = new Map();
     const listeners = new Set();
     let id = 0;
@@ -99,7 +127,7 @@ export function createCodexRunner({ spawn = nodeSpawn, timeoutMs = 180_000, comm
     } finally {
       clearTimeout(timer);
       signal?.removeEventListener("abort", onAbort);
-      child.kill();
+      terminate(child);
       rmSync(cwd, { recursive: true, force: true });
     }
   }
