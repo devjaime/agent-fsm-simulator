@@ -13,6 +13,6 @@
 
 - Detection works on known formats. It misses unusual secrets, names, addresses and anything written in prose. Read the preview.
 - The wording that protects against instructions hidden in files lowers the risk but does not remove it. That is why a person reviews the result.
-- With Codex, your global `AGENTS.md` travels with the request, because Codex adds it itself. The preview does not include it.
+- With Codex, your global `AGENTS.md` travels with the request, because Codex adds it itself. The preview does not include it. [How to leave it out](providers.md#leave-your-global-agentsmd-out).
 - After you send something, the provider's own policies apply.
 - The offline engine works with rules in Spanish and English. It does not understand meaning, so it can miss a gap or ask something obvious.

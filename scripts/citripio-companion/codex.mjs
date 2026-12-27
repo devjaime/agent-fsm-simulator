@@ -22,6 +22,8 @@ export const CODEX_ARGS = [
   "-c", "notify=[]",
   // Codex looks for AGENTS.md and .codex in the parent folders, and other users can write to a shared /tmp.
   "-c", "project_root_markers=[]", "-c", "project_doc_max_bytes=0",
+  // The list of the user's skills, and the folder and shell of this computer, are of no use here.
+  "-c", "skills.include_instructions=false", "-c", "include_environment_context=false",
 ];
 
 /**
