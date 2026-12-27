@@ -53,10 +53,27 @@ Paste the temporary token it prints. Options: `--port`, `--minutes` and `--origi
 - It offers four operations: health, analyze, compile and disconnect. No request can set a command, a path or an option.
 - It starts Codex in an empty temporary folder, with tools disabled and a read-only sandbox. If a tool runs anyway, it stops the turn. A read-only sandbox can still read files, which is why tools are disabled.
 - For its own turns, it turns off the MCP servers and the `notify` program from your Codex configuration. If an MCP server starts anyway, it stops the turn.
-- Codex still adds your global `AGENTS.md` (in `CODEX_HOME`) to what it sends to OpenAI, as in any Codex session, along with the list of your skills. The preview in the lab cannot show them. They use up part of your plan's limits, and may affect the wording of the answers.
+- Codex still adds your global `AGENTS.md` (in `CODEX_HOME`) to what it sends to OpenAI, as in any Codex session. The preview in the lab cannot show it. It uses up part of your plan's limits, and may affect the wording of the answers. Codex has no option to turn it off, but a [separate profile](#leave-your-global-agentsmd-out) does not have it. The list of your skills and the details of your environment are not sent.
 - It never opens or returns your Codex credentials. Error messages have keys in common formats removed, and are cut off where a local path starts.
 - It ignores `AGENTS.md` files and `.codex` folders in the parents of that temporary folder, which other users may be able to write.
 - It stops after 30 minutes, on Ctrl+C, when you close the terminal, from the page, or after 20 wrong tokens. Any Codex process still running is ended with it. The exception is a forced kill (`kill -9`), which no program can handle: a turn in progress may go on until it finishes.
+
+### Leave your global `AGENTS.md` out
+
+Codex reads that file from its home folder, and [its documentation](https://developers.openai.com/codex/guides/agents-md) suggests another `CODEX_HOME` when you want a different profile. Create one and sign in to it once:
+
+```bash
+mkdir -p ~/.codex-citripio
+CODEX_HOME=~/.codex-citripio codex login
+```
+
+Then start the companion with it:
+
+```bash
+CODEX_HOME=~/.codex-citripio npm run companion
+```
+
+Codex keeps this sign-in in that folder, apart from your usual one. To remove it, run `CODEX_HOME=~/.codex-citripio codex logout` and delete the folder.
 
 ## Custom provider
 

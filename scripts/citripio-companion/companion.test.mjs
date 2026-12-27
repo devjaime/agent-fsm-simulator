@@ -199,6 +199,11 @@ describe("codex runner", () => {
     expect(CODEX_ARGS).toContain("project_doc_max_bytes=0");
   });
 
+  it("keeps the user's skills, folder and shell out of the request", () => {
+    expect(CODEX_ARGS).toContain("skills.include_instructions=false");
+    expect(CODEX_ARGS).toContain("include_environment_context=false");
+  });
+
   it.skipIf(process.platform === "win32")("ends a real Codex that ignores the signal, and its children", async () => {
     const dir = mkdtempSync(join(tmpdir(), "stubborn-"));
     const alive = (pid) => {
