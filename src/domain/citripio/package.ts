@@ -59,7 +59,7 @@ export const REQUIRED_FILES: readonly string[] = ["manifest.json", "intent.json"
 
 const USAGE = {
   es: "Para una sola tarea, pega PROMPT.md en tu herramienta o usa TASK.md de la carpeta harness/. Los archivos de skills y de proyecto son opcionales: cópialos a mano y no reemplaces los que ya tengas. Para seguir editando, importa este ZIP en Citripio Lab.",
-  en: "For a one-off task, paste PROMPT.md into your tool or use TASK.md from the harness/ folder. Skill and project files are optional: copy them by hand and do not replace the ones you have. To keep editing, import this ZIP into Citripio Lab.",
+  en: "For a one-off task, paste PROMPT.md into your tool or use TASK.md from the harness/ folder. Skills and project files are optional: merge them by hand instead of overwriting your own. To keep editing, import this ZIP into Citripio Lab.",
 } as const;
 
 export interface PackageInput {

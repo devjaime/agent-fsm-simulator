@@ -62,32 +62,32 @@ export const AMBIGUITY_RULES: readonly AmbiguityRule[] = [
   {
     id: "past-conversation", kind: "reference", blocking: true,
     pattern: /\b(?:eso|lo|aquello|esto)? ?que (?:conversamos|hablamos|dijimos|vimos|acordamos|te (?:dije|comente|pase))(?: \w*mente| antes| ayer)?\b|\b(?:what|that|the thing) (?:we|i) (?:discussed|talked about|agreed|mentioned|said|told you)(?: earlier| before| yesterday)?\b/,
-    description: ["Se refiere a una conversación que no está incluida.", "It points to a conversation that is not included."],
+    description: ["Se refiere a una conversación que no está incluida.", "This refers to a conversation that isn't included."],
     question: ["¿Qué se acordó exactamente? Resume o pega la parte relevante de esa conversación.", "What exactly was agreed? Summarize or paste the relevant part of that conversation."],
   },
   {
     id: "this-thing", kind: "reference", blocking: true,
     pattern: /\b(?:est[ae]|es[ae]) (?:cuestion|cosa|tema|asunto|problema|parte)\b|\b(?:arregla|agrega|cambia|mejora|quita|borra|haz)(?:me|lo|la|le)? (?:eso|esto|aquello)\b|\b(?:this|that) (?:thing|issue|problem|stuff|part)\b|\b(?:fix|add|change|improve|remove|do) (?:it|this|that)\b/,
-    description: ["No dice a qué elemento concreto se refiere.", "It does not say which concrete element it means."],
+    description: ["No dice a qué elemento concreto se refiere.", "It's unclear what this refers to."],
     question: ["¿A qué te refieres exactamente? Indica la pantalla, el archivo o el elemento.", "What exactly do you mean? Name the screen, file or element."],
   },
   {
     id: "something", kind: "scope", blocking: true,
     pattern: /\b(?:necesito|quiero|haz|crea|hacer|build|need|want|make) (?:algo|alguna cosa|something)\b/,
     description: ["\"Algo\" no define qué se debe construir.", "\"Something\" does not define what to build."],
-    question: ["¿Qué quieres obtener: una aplicación, un asistente, una automatización, un documento u otra cosa?", "What do you want to get: an app, an assistant, an automation, a document or something else?"],
+    question: ["¿Qué quieres obtener: una aplicación, un asistente, una automatización, un documento u otra cosa?", "What are you looking for: an app, an assistant, an automation, a document or something else?"],
   },
   {
     id: "break-nothing", kind: "vague", blocking: false,
     pattern: /\bsin romper (?:nada|algo)\b|\bwithout breaking (?:anything|things)\b/,
-    description: ["No define qué comportamiento hay que proteger ni cómo se comprueba.", "It does not define which behavior to protect or how to check it."],
+    description: ["No define qué comportamiento hay que proteger ni cómo se comprueba.", "This doesn't say which behavior to protect or how to check it."],
     question: ["¿Qué no se puede romper y cómo lo compruebas hoy (tests, build, revisión manual)?", "What must not break, and how do you check it today (tests, build, manual review)?"],
   },
   {
     id: "vague-quality", kind: "vague", blocking: false,
     pattern: /\b(?:mas |muy |more |very )?(?:rapido|rapida|bonito|bonita|lindo|linda|facil|sencill[oa]|robust[oa]|escalable|profesional|modern[oa]|intuitiv[oa]|eficiente|fast(?:er)?|nice|pretty|easy|simple|robust|scalable|professional|modern|intuitive|efficient|better)\b/,
-    description: ["Es una cualidad sin una medida que permita comprobarla.", "It is a quality with no measure to check it against."],
-    question: ["¿Cómo sabrías que lo cumple? Da un número, un ejemplo o una referencia.", "How would you know it is met? Give a number, an example or a reference."],
+    description: ["Es una cualidad sin una medida que permita comprobarla.", "This is a quality with nothing to measure it by."],
+    question: ["¿Cómo sabrías que lo cumple? Da un número, un ejemplo o una referencia.", "How will you know it's good enough? Give a number, an example or a reference."],
   },
 ];
 
@@ -96,42 +96,42 @@ export const CONTRADICTIONS: readonly { id: string; a: RegExp; b: RegExp; descri
   {
     id: "keep-vs-rewrite", a: /\bsin (?:cambiar|modificar|tocar)\b|\bno (?:cambies|modifiques|toques)\b|\bwithout (?:changing|modifying|touching)\b|\b(?:don'?t|do not) (?:change|modify|touch)\b/,
     b: /\b(?:reescrib\w*|desde cero|rehac\w*|rediseña\w*|redisena\w*|rewrite|from scratch|redesign)\b/,
-    description: ["Pide conservar algo sin cambios y también rehacerlo.", "It asks to leave something unchanged and also to redo it."],
+    description: ["Pide conservar algo sin cambios y también rehacerlo.", "The request asks to leave something unchanged and also to redo it."],
   },
   {
     id: "offline-vs-cloud", a: /\b(?:sin (?:internet|conexion)|offline|sin (?:una )?api|without (?:internet|an? api))\b/,
     b: /\b(?:en la nube|cloud|tiempo real desde|via api|con la api|using the api)\b/,
-    description: ["Pide funcionar sin conexión y también depender de un servicio en línea.", "It asks to work offline and also to depend on an online service."],
+    description: ["Pide funcionar sin conexión y también depender de un servicio en línea.", "The request asks for something that works offline but also depends on an online service."],
   },
   {
     id: "no-deps-vs-lib", a: /\b(?:sin (?:dependencias|librerias)|without (?:dependencies|libraries)|no dependencies)\b/,
     b: /\b(?:usa\w* (?:la |una )?libreria|instala\w*|use (?:the |a )?\w+ library|install)\b/,
-    description: ["Pide no agregar dependencias y también usar una librería.", "It asks for no dependencies and also for a library."],
+    description: ["Pide no agregar dependencias y también usar una librería.", "The request rules out new dependencies but also asks for a library."],
   },
   {
     id: "parallel-vs-sequential", a: /\b(?:en paralelo|in parallel|simultaneamente|simultaneously)\b/,
     b: /\b(?:uno (?:por|a la vez) ?(?:uno|vez)?|en orden|secuencial\w*|one (?:at a time|by one)|in order|sequential\w*)\b/,
-    description: ["Pide trabajo en paralelo y también en secuencia.", "It asks for parallel work and also for sequential work."],
+    description: ["Pide trabajo en paralelo y también en secuencia.", "The request asks for the work to be done both in parallel and in sequence."],
   },
 ];
 
 export const RISK_RULES: readonly { id: string; pattern: RegExp; severity: Impact; text: Bi }[] = [
-  { id: "auth", pattern: /\b(login|inicio sesion|iniciar sesion|autentica\w*|contrasena\w*|sign ?in|log ?in|auth\w*|passwords?)\b/, severity: "high", text: ["Toca la autenticación: un error puede dejar usuarios fuera o abrir accesos.", "It touches authentication: a mistake can lock users out or open access."] },
-  { id: "payments", pattern: /\b(pagos?|cobr\w*|tarjetas?|contratar|payments?|billing|credit cards?|hire|hiring)\b/, severity: "high", text: ["Puede mover dinero o crear obligaciones con personas.", "It can move money or create obligations with people."] },
-  { id: "destructive", pattern: /\b(borra\w*|elimina\w*|migra\w*|produccion|delete|drop|remove all|migrat\w*|production)\b/, severity: "high", text: ["Incluye acciones difíciles de deshacer o en producción.", "It includes actions that are hard to undo or run in production."] },
-  { id: "people", pattern: /\b(tareas fisicas|trabajadores|personas para realizar|physical tasks|gig workers?|workers)\b/, severity: "high", text: ["Involucra a personas en el mundo físico: seguridad, seguros y normativa laboral.", "It involves people in the physical world: safety, insurance and labor law."] },
-  { id: "personal-data", pattern: /\b(datos personales|clientes|usuarios|emails?|correos?|personal data|customers|users)\b/, severity: "medium", text: ["Puede tratar datos personales.", "It may process personal data."] },
-  { id: "concurrency", pattern: /\b(en paralelo|concurren\w*|in parallel|concurrent\w*)\b/, severity: "medium", text: ["El trabajo en paralelo puede chocar en los mismos archivos o datos.", "Parallel work can collide on the same files or data."] },
+  { id: "auth", pattern: /\b(login|inicio sesion|iniciar sesion|autentica\w*|contrasena\w*|sign ?in|log ?in|auth\w*|passwords?)\b/, severity: "high", text: ["Toca la autenticación: un error puede dejar usuarios fuera o abrir accesos.", "This touches authentication: a mistake could lock users out or let the wrong people in."] },
+  { id: "payments", pattern: /\b(pagos?|cobr\w*|tarjetas?|contratar|payments?|billing|credit cards?|hire|hiring)\b/, severity: "high", text: ["Puede mover dinero o crear obligaciones con personas.", "This could move money or create obligations to other people."] },
+  { id: "destructive", pattern: /\b(borra\w*|elimina\w*|migra\w*|produccion|delete|drop|remove all|migrat\w*|production)\b/, severity: "high", text: ["Incluye acciones difíciles de deshacer o en producción.", "This includes actions that are hard to undo or that affect production."] },
+  { id: "people", pattern: /\b(tareas fisicas|trabajadores|personas para realizar|physical tasks|gig workers?|workers)\b/, severity: "high", text: ["Involucra a personas en el mundo físico: seguridad, seguros y normativa laboral.", "This involves people in the physical world, so safety, insurance and labor law apply."] },
+  { id: "personal-data", pattern: /\b(datos personales|clientes|usuarios|emails?|correos?|personal data|customers|users)\b/, severity: "medium", text: ["Puede tratar datos personales.", "This may involve personal data."] },
+  { id: "concurrency", pattern: /\b(en paralelo|concurren\w*|in parallel|concurrent\w*)\b/, severity: "medium", text: ["El trabajo en paralelo puede chocar en los mismos archivos o datos.", "Parallel work can cause conflicts in the same files or data."] },
 ];
 
 /** Answers that do not answer. */
 export const NON_ANSWER = /^(?:no (?:se|lo se|idea)|ni idea|nada|eso|esto|lo de siempre|i don'?t know|dunno|idk|no idea|nothing|whatever|that|it|n\/?a|\?+|\.+|-+)[.!]?$/;
 
 const ACCEPTANCE: Slot = {
-  id: "acceptance", topic: ["Criterio de término", "Done criterion"], target: "acceptanceCriteria", blocking: false,
+  id: "acceptance", topic: ["Criterio de término", "Definition of done"], target: "acceptanceCriteria", blocking: false,
   covered: CRITERION,
-  description: ["No dice cómo se comprueba que el resultado es correcto.", "It does not say how to check that the result is right."],
-  question: ["¿Cómo comprobarás que quedó bien?", "How will you check that it is right?"],
+  description: ["No dice cómo se comprueba que el resultado es correcto.", "The request doesn't say how to tell that the result is right."],
+  question: ["¿Cómo comprobarás que quedó bien?", "How will you know it's done right?"],
 };
 
 export const TOPICS: readonly Topic[] = [
@@ -141,25 +141,25 @@ export const TOPICS: readonly Topic[] = [
       {
         id: "symptom", topic: ["Síntoma", "Symptom"], target: "context", blocking: true,
         covered: /\b(mensaje|dice que|muestra|pantalla en blanco|codigo \d+|error \d{3}|\b[45]\d\d\b|exception|stack|message|says|shows|blank)\b/,
-        description: ["Falta el síntoma observable: mensaje de error, código o comportamiento.", "The observable symptom is missing: error message, code or behavior."],
-        question: ["¿Qué ocurre exactamente? Incluye el mensaje de error o lo que se ve.", "What exactly happens? Include the error message or what you see."],
+        description: ["Falta el síntoma observable: mensaje de error, código o comportamiento.", "The visible symptom is missing: an error message, a code or a behavior."],
+        question: ["¿Qué ocurre exactamente? Incluye el mensaje de error o lo que se ve.", "What exactly happens? Include the error message or describe what you see."],
       },
       {
         id: "reproduce", topic: ["Pasos para reproducir", "Steps to reproduce"], target: "context", blocking: false,
         covered: /\b(pasos|reproduc\w*|siempre que|cada vez que|steps|every time|whenever)\b/,
-        description: ["Falta cuándo ocurre: siempre, a veces, con qué usuario o navegador.", "It is missing when it happens: always, sometimes, with which user or browser."],
-        question: ["¿Cómo se reproduce y ocurre siempre o solo a veces?", "How do you reproduce it, and does it happen always or only sometimes?"],
+        description: ["Falta cuándo ocurre: siempre, a veces, con qué usuario o navegador.", "The request doesn't say when it happens: always or sometimes, and with which user or browser."],
+        question: ["¿Cómo se reproduce y ocurre siempre o solo a veces?", "How can it be reproduced? Does it happen every time or only sometimes?"],
       },
       {
         id: "expected", topic: ["Comportamiento esperado", "Expected behavior"], target: "acceptanceCriteria", blocking: false,
         covered: /\b(deberia|se espera|esperado|should|expected)\b/,
-        description: ["Falta qué debería pasar cuando funcione.", "It is missing what should happen once it works."],
-        question: ["¿Qué debería ocurrir cuando funcione bien?", "What should happen when it works?"],
+        description: ["Falta qué debería pasar cuando funcione.", "The request doesn't say what should happen once it works."],
+        question: ["¿Qué debería ocurrir cuando funcione bien?", "What should happen when it works correctly?"],
       },
       {
         id: "stack", topic: ["Proyecto y tecnología", "Project and stack"], target: "dependencies", blocking: false, covered: TECHNOLOGIES,
-        description: ["No menciona el proyecto ni sus tecnologías.", "It does not mention the project or its technologies."],
-        question: ["¿Con qué tecnologías está hecho y dónde está ese código?", "Which technologies is it built with, and where is that code?"],
+        description: ["No menciona el proyecto ni sus tecnologías.", "The request doesn't mention the project or its technologies."],
+        question: ["¿Con qué tecnologías está hecho y dónde está ese código?", "What is it built with, and where is the code?"],
       },
     ],
     assumptions: [{ id: "regression", impact: "medium", text: ["Antes funcionaba y dejó de hacerlo.", "It used to work and stopped working."] }],
@@ -172,17 +172,17 @@ export const TOPICS: readonly Topic[] = [
         id: "metric", topic: ["Métrica y valor actual", "Metric and current value"], target: "context", blocking: true,
         covered: /\b(\d+ ?(?:ms|s|seg\w*|segundos|seconds|mb|gb|%|fps|rps)|latencia|latency|tiempo de carga|load time|memoria|memory|lcp|inp)\b/,
         description: ["\"Rendimiento\" puede ser carga, respuesta, memoria o costo; no dice cuál ni su valor actual.", "\"Performance\" can mean load, response, memory or cost; it does not say which one or its current value."],
-        question: ["¿Qué operación es lenta, y cuánto tarda o consume hoy?", "Which operation is slow, and how long does it take or how much does it use today?"],
+        question: ["¿Qué operación es lenta, y cuánto tarda o consume hoy?", "What is slow, and how much time or resources does it take today?"],
       },
       {
         id: "target", topic: ["Meta", "Target"], target: "acceptanceCriteria", blocking: false,
         covered: /\b(menos de|bajar a|llegar a|under|below|less than|down to)\b/,
-        description: ["Falta la mejora que se considera suficiente.", "It is missing how much improvement is enough."],
-        question: ["¿Qué valor sería suficiente?", "Which value would be good enough?"],
+        description: ["Falta la mejora que se considera suficiente.", "The request doesn't say how much improvement is enough."],
+        question: ["¿Qué valor sería suficiente?", "What result would be good enough?"],
       },
     ],
-    assumptions: [{ id: "tests-describe", impact: "high", text: ["Las pruebas actuales describen el comportamiento que hay que conservar.", "The current tests describe the behavior to preserve."] }],
-    suggestions: [{ id: "measure", field: "acceptanceCriteria", text: ["Se informa la misma medición antes y después del cambio.", "The same measurement is reported before and after the change."] }],
+    assumptions: [{ id: "tests-describe", impact: "high", text: ["Las pruebas actuales describen el comportamiento que hay que conservar.", "The current tests describe the behavior that must be preserved."] }],
+    suggestions: [{ id: "measure", field: "acceptanceCriteria", text: ["Se informa la misma medición antes y después del cambio.", "The same measurement is taken before and after the change, and both results are reported."] }],
   },
   {
     id: "parallel-agents", when: /\b(agentes?|agents?)\b.*\b(paralelo|parallel)\b|\b(paralelo|parallel)\b.*\b(agentes?|agents?)\b/,
@@ -190,25 +190,25 @@ export const TOPICS: readonly Topic[] = [
       {
         id: "agent-tasks", topic: ["Trabajo a repartir", "Work to split"], target: "context", blocking: true,
         covered: /\b(tareas?:|modulos?|tasks?:|modules?)\b/,
-        description: ["No dice qué tareas harán los agentes ni si son independientes.", "It does not say which tasks the agents will do or whether they are independent."],
-        question: ["¿Qué tareas harán los agentes y en qué partes del proyecto?", "Which tasks will the agents do, and in which parts of the project?"],
+        description: ["No dice qué tareas harán los agentes ni si son independientes.", "The request doesn't say which tasks the agents will do or whether those tasks are independent."],
+        question: ["¿Qué tareas harán los agentes y en qué partes del proyecto?", "What will each agent work on, and in which parts of the project?"],
       },
       {
         id: "agent-tool", topic: ["Herramienta de agentes", "Agent tool"], target: "dependencies", blocking: false,
         covered: /\b(claude code|codex|gemini cli|opencode|cursor|copilot|orca|langgraph|worktrees?)\b/,
-        description: ["No menciona con qué herramienta se ejecutan los agentes.", "It does not mention which tool runs the agents."],
-        question: ["¿Con qué herramienta ejecutas los agentes?", "Which tool do you run the agents with?"],
+        description: ["No menciona con qué herramienta se ejecutan los agentes.", "The request doesn't mention which tool runs the agents."],
+        question: ["¿Con qué herramienta ejecutas los agentes?", "What tool do you use to run the agents?"],
       },
       {
         id: "integration", topic: ["Integración", "Integration"], target: "constraints", blocking: false,
         covered: /\b(merge|integra\w*|revisa\w*|pull request|review)\b/,
-        description: ["Falta quién integra y revisa los cambios.", "It is missing who integrates and reviews the changes."],
-        question: ["¿Quién revisa e integra los cambios de cada agente?", "Who reviews and integrates each agent's changes?"],
+        description: ["Falta quién integra y revisa los cambios.", "The request doesn't say who reviews and merges the changes."],
+        question: ["¿Quién revisa e integra los cambios de cada agente?", "Who reviews and merges each agent's changes?"],
       },
     ],
     suggestions: [
-      { id: "isolation", field: "constraints", text: ["Cada agente trabaja aislado y no edita los mismos archivos que otro.", "Each agent works in isolation and does not edit the same files as another."] },
-      { id: "green", field: "acceptanceCriteria", text: ["Las pruebas y el build pasan después de integrar cada cambio.", "Tests and build pass after integrating each change."] },
+      { id: "isolation", field: "constraints", text: ["Cada agente trabaja aislado y no edita los mismos archivos que otro.", "Each agent works in isolation, and no two agents edit the same files."] },
+      { id: "green", field: "acceptanceCriteria", text: ["Las pruebas y el build pasan después de integrar cada cambio.", "The tests and the build pass after each change is merged."] },
     ],
   },
   {
@@ -217,20 +217,20 @@ export const TOPICS: readonly Topic[] = [
       {
         id: "tasks-region", topic: ["Tareas y país", "Tasks and country"], target: "context", blocking: true,
         covered: /\b(en (?:chile|argentina|mexico|espana|colombia|peru|uruguay)|in the (?:us|uk)|limpieza|entregas|cleaning|deliver(?:y|ies))\b/,
-        description: ["No dice qué tareas físicas ni en qué país: de eso dependen la ley y los seguros.", "It does not say which physical tasks or which country: law and insurance depend on that."],
-        question: ["¿Qué tareas físicas se podrán pedir y en qué país o ciudad?", "Which physical tasks can be requested, and in which country or city?"],
+        description: ["No dice qué tareas físicas ni en qué país: de eso dependen la ley y los seguros.", "The request doesn't say which physical tasks or which country. Laws and insurance depend on both."],
+        question: ["¿Qué tareas físicas se podrán pedir y en qué país o ciudad?", "What physical tasks can be requested, and in which country or city?"],
       },
       {
         id: "authority", topic: ["Autoridad del agente", "Agent authority"], target: "constraints", blocking: true,
         covered: /\b(aprueba|aprobacion|limite de gasto|presupuesto|approv\w*|spending limit|budget)\b/,
-        description: ["No dice quién autoriza la contratación ni el gasto.", "It does not say who authorizes the hiring or the spending."],
-        question: ["¿Puede el agente contratar y pagar solo, o una persona aprueba cada caso? ¿Con qué límite?", "Can the agent hire and pay on its own, or does a person approve each case? With what limit?"],
+        description: ["No dice quién autoriza la contratación ni el gasto.", "The request doesn't say who approves the hiring or the spending."],
+        question: ["¿Puede el agente contratar y pagar solo, o una persona aprueba cada caso? ¿Con qué límite?", "Can the agent hire and pay on its own, or does a person approve each case? What is the spending limit?"],
       },
       {
         id: "proof", topic: ["Verificación del trabajo", "Proof of work"], target: "acceptanceCriteria", blocking: false,
         covered: /\b(foto|evidencia|comprobante|photo|evidence|proof)\b/,
-        description: ["Falta cómo se comprueba que la tarea se hizo.", "It is missing how to check that the task was done."],
-        question: ["¿Cómo se comprueba que la persona terminó la tarea?", "How do you check that the person finished the task?"],
+        description: ["Falta cómo se comprueba que la tarea se hizo.", "The request doesn't say how to check that the task was done."],
+        question: ["¿Cómo se comprueba que la persona terminó la tarea?", "How will you confirm that the person finished the task?"],
       },
     ],
   },
@@ -240,13 +240,13 @@ export const TOPICS: readonly Topic[] = [
       {
         id: "seller", topic: ["Quién lo usa", "Who uses it"], target: "context", blocking: true,
         covered: /\b(inmobiliaria|corredor\w*|agencia|propietari\w*|agency|realtors?|brokers?|owners?)\b/,
-        description: ["No dice quién vende: una inmobiliaria, un corredor o el dueño.", "It does not say who sells: an agency, a broker or the owner."],
-        question: ["¿Quién lo usará para vender y en qué ciudad o mercado?", "Who will use it to sell, and in which city or market?"],
+        description: ["No dice quién vende: una inmobiliaria, un corredor o el dueño.", "The request doesn't say who is selling: an agency, a broker or the owner."],
+        question: ["¿Quién lo usará para vender y en qué ciudad o mercado?", "Who will use it to sell homes, and in which city or market?"],
       },
       {
         id: "ai-role", topic: ["Papel de la IA", "Role of AI"], target: "objectives", blocking: true,
         covered: /\b(chatbot|descripciones|tasacion|recomend\w*|calific\w*|responder|descriptions|valuation|recommend\w*|qualif\w*|answer)\b/,
-        description: ["No dice qué parte de la venta hará la IA.", "It does not say which part of the sale AI will do."],
+        description: ["No dice qué parte de la venta hará la IA.", "The request doesn't say which part of the sale AI will handle."],
         question: ["¿Qué debe hacer la IA: atender interesados, redactar anuncios, estimar precios u otra cosa?", "What should AI do: answer leads, write listings, estimate prices or something else?"],
       },
     ],
@@ -257,13 +257,13 @@ export const TOPICS: readonly Topic[] = [
       {
         id: "users", topic: ["Usuarios", "Users"], target: "context", blocking: false,
         covered: /\b(usuarios?|clientes?|equipo|personas|users?|customers?|team|people|agentes?|agents?)\b/,
-        description: ["No dice quién lo usará.", "It does not say who will use it."],
-        question: ["¿Quién lo usará y para qué?", "Who will use it, and what for?"],
+        description: ["No dice quién lo usará.", "The request doesn't say who will use it."],
+        question: ["¿Quién lo usará y para qué?", "Who will use it, and for what?"],
       },
       {
         id: "stack", topic: ["Proyecto y tecnología", "Project and stack"], target: "dependencies", blocking: false, covered: TECHNOLOGIES,
-        description: ["No menciona el proyecto ni sus tecnologías.", "It does not mention the project or its technologies."],
-        question: ["¿Es un proyecto existente? ¿Con qué tecnologías?", "Is it an existing project? Which technologies does it use?"],
+        description: ["No menciona el proyecto ni sus tecnologías.", "The request doesn't mention the project or its technologies."],
+        question: ["¿Es un proyecto existente? ¿Con qué tecnologías?", "Is this an existing project? What technologies does it use?"],
       },
       ACCEPTANCE,
     ],
@@ -273,18 +273,18 @@ export const TOPICS: readonly Topic[] = [
     slots: [
       {
         id: "decision", topic: ["Decisión que apoya", "Decision it supports"], target: "context", blocking: false, covered: /\b(para decidir|para elegir|to decide|to choose|porque|because)\b/,
-        description: ["No dice qué decisión depende de la investigación.", "It does not say which decision depends on the research."],
-        question: ["¿Qué decisión vas a tomar con el resultado?", "Which decision will you make with the result?"],
+        description: ["No dice qué decisión depende de la investigación.", "The request doesn't say which decision depends on the research."],
+        question: ["¿Qué decisión vas a tomar con el resultado?", "What decision will you make based on the result?"],
       },
       {
         id: "sources", topic: ["Fuentes y fecha", "Sources and date"], target: "constraints", blocking: false, covered: /\b(fuentes?|oficial\w*|ultimos|desde 20\d\d|sources?|official|last|since 20\d\d)\b/,
-        description: ["Falta qué fuentes son válidas y de qué fecha.", "It is missing which sources are valid and how recent."],
-        question: ["¿Qué fuentes aceptas y qué tan recientes?", "Which sources do you accept, and how recent?"],
+        description: ["Falta qué fuentes son válidas y de qué fecha.", "The request doesn't say which sources are acceptable or how recent they should be."],
+        question: ["¿Qué fuentes aceptas y qué tan recientes?", "What sources are acceptable, and how recent should they be?"],
       },
       {
         id: "format", topic: ["Formato del resultado", "Result format"], target: "expectedOutput", blocking: false, covered: OUTPUT,
-        description: ["No dice cómo entregar el resultado.", "It does not say how to deliver the result."],
-        question: ["¿En qué formato y con qué extensión lo quieres?", "In which format and length do you want it?"],
+        description: ["No dice cómo entregar el resultado.", "The request doesn't say how to deliver the result."],
+        question: ["¿En qué formato y con qué extensión lo quieres?", "What format and length do you want?"],
       },
     ],
     suggestions: [{ id: "cite", field: "acceptanceCriteria", text: ["Cada afirmación importante cita su fuente.", "Every important claim cites its source."] }],
@@ -294,12 +294,12 @@ export const TOPICS: readonly Topic[] = [
     slots: [
       {
         id: "customer", topic: ["Cliente", "Customer"], target: "context", blocking: false, covered: /\b(clientes? (?:de|que|son)|para (?:empresas|pymes)|inmobiliaria|agency|customers? (?:who|are)|for (?:companies|smbs))\b/,
-        description: ["No define a quién va dirigido.", "It does not define who it is for."],
+        description: ["No define a quién va dirigido.", "The request doesn't say who it is for."],
         question: ["¿Quién es el cliente y qué problema tiene hoy?", "Who is the customer, and what problem do they have today?"],
       },
       {
         id: "budget", topic: ["Presupuesto y plazo", "Budget and deadline"], target: "constraints", blocking: false, covered: /\b(presupuesto|plazo|semanas|meses|budget|deadline|weeks|months|\$ ?\d+|usd)\b/,
-        description: ["No menciona presupuesto ni plazo.", "It does not mention budget or deadline."],
+        description: ["No menciona presupuesto ni plazo.", "The request doesn't mention a budget or a deadline."],
         question: ["¿Con qué presupuesto y plazo cuentas?", "What budget and deadline do you have?"],
       },
       ACCEPTANCE,
@@ -310,13 +310,13 @@ export const TOPICS: readonly Topic[] = [
     slots: [
       {
         id: "audience", topic: ["Público", "Audience"], target: "context", blocking: true, covered: /\b(para (?:principiantes|desarrolladores|clientes|ninos)|publico|audiencia|audience|for (?:beginners|developers|customers|kids))\b/,
-        description: ["No dice para quién es el contenido.", "It does not say who the content is for."],
+        description: ["No dice para quién es el contenido.", "The request doesn't say who the content is for."],
         question: ["¿Para quién es y qué debería hacer o saber después de leerlo?", "Who is it for, and what should they do or know after reading it?"],
       },
       {
         id: "length", topic: ["Formato y extensión", "Format and length"], target: "expectedOutput", blocking: false, covered: /\b(\d+ (?:palabras|minutos|paginas|words|minutes|pages)|hilo|thread)\b/,
         description: ["Falta el canal, el formato y la extensión.", "The channel, format and length are missing."],
-        question: ["¿Dónde se publicará y con qué extensión y tono?", "Where will it be published, and with what length and tone?"],
+        question: ["¿Dónde se publicará y con qué extensión y tono?", "Where will it be published, and what length and tone should it have?"],
       },
     ],
   },
@@ -325,13 +325,13 @@ export const TOPICS: readonly Topic[] = [
     slots: [
       {
         id: "dataset", topic: ["Datos", "Data"], target: "context", blocking: true, covered: /\b(csv|excel|tabla|base de datos|columnas?|database|table|columns?|spreadsheet)\b/,
-        description: ["No dice qué datos analizar ni qué contienen.", "It does not say which data to analyze or what it contains."],
-        question: ["¿Qué datos hay que analizar, dónde están y qué columnas tienen?", "Which data should be analyzed, where is it and which columns does it have?"],
+        description: ["No dice qué datos analizar ni qué contienen.", "The request doesn't say which data to analyze or what it contains."],
+        question: ["¿Qué datos hay que analizar, dónde están y qué columnas tienen?", "What data should be analyzed, where is it, and what columns does it have?"],
       },
       {
         id: "data-question", topic: ["Pregunta a responder", "Question to answer"], target: "objectives", blocking: false, covered: /\?|\b(por que|cuant\w*|cual\w*|why|how many|which)\b/,
-        description: ["No dice qué pregunta debe responder el análisis.", "It does not say which question the analysis should answer."],
-        question: ["¿Qué pregunta concreta debe responder el análisis?", "Which concrete question should the analysis answer?"],
+        description: ["No dice qué pregunta debe responder el análisis.", "The request doesn't say which question the analysis should answer."],
+        question: ["¿Qué pregunta concreta debe responder el análisis?", "What specific question should the analysis answer?"],
       },
       ACCEPTANCE,
     ],
@@ -341,8 +341,8 @@ export const TOPICS: readonly Topic[] = [
     slots: [
       {
         id: "result", topic: ["Resultado esperado", "Expected result"], target: "expectedOutput", blocking: false, covered: OUTPUT,
-        description: ["No describe el resultado final.", "It does not describe the final result."],
-        question: ["¿Qué quieres tener en la mano al terminar?", "What do you want to have in hand at the end?"],
+        description: ["No describe el resultado final.", "The request doesn't describe the final result."],
+        question: ["¿Qué quieres tener en la mano al terminar?", "What do you want to end up with?"],
       },
       ACCEPTANCE,
     ],

@@ -14,7 +14,7 @@ Official documentation checked on 2026-12-27. Policies change, so check the link
 | LM Studio | none | not needed | none | with CORS enabled |
 | OpenAI-compatible, Custom | optional key | no | depends | if the service allows the origin |
 
-A chat subscription is not API credit.
+A chat subscription does not include API credit.
 
 ## Why Claude and Gemini plans are manual only
 
@@ -52,9 +52,9 @@ Paste the temporary token it prints. Options: `--port`, `--minutes` and `--origi
 - It listens on 127.0.0.1 only, and checks the origin, the host and the token of every request.
 - It offers four operations: health, analyze, compile and disconnect. No request can set a command, a path or an option.
 - It starts Codex in an empty temporary folder, with tools disabled and a read-only sandbox. If a tool runs anyway, it stops the turn. A read-only sandbox can still read files, which is why tools are disabled.
-- It turns off the MCP servers and the `notify` program of your Codex configuration for its own turns. If an MCP server starts anyway, it stops the turn.
+- For its own turns, it turns off the MCP servers and the `notify` program from your Codex configuration. If an MCP server starts anyway, it stops the turn.
 - Codex still adds your global `AGENTS.md` (in `CODEX_HOME`) to what it sends to OpenAI, as in any Codex session. The preview in the lab cannot show it.
-- It never opens or returns your Codex credentials. Error messages lose keys in common formats, and are cut where a local path starts.
+- It never opens or returns your Codex credentials. Error messages have keys in common formats removed, and are cut off where a local path starts.
 - It stops after 30 minutes, on Ctrl+C, from the page, or after 20 wrong tokens.
 
 ## Custom provider

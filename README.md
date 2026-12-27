@@ -156,21 +156,21 @@ Orca missions follow the use cases of [Orca: una flota de agentes con git worktr
 
 > Think in human language. Compile for AI agents.
 
-<img src="docs/screenshot-citripio.jpg" alt="Citripio Lab with a request on the left, the questions it raises in the middle and a live compiled prompt on the right" width="100%" />
+<img src="docs/screenshot-citripio.jpg" alt="Citripio Lab with a request on the left, follow-up questions in the middle and the compiled prompt on the right" width="100%" />
 
 Open **Citripio Lab** in the top bar (or add `#citripio` to the address).
 
 1. **Describe what you want**, however incomplete. Six examples are included.
-2. **Answer what matters.** Citripio points out vague words, open references, contradictions and missing context, in rounds of at most five questions.
-3. **Review the interpretation.** Each point is tagged as yours, from your files, inferred or to confirm. Accept, edit or reject it, then approve.
-4. **Export** Markdown, JSON, YAML, an Agent Skill or files for Claude Code, Codex, Gemini CLI, OpenCode, Copilot and Cursor, one by one or as a ZIP.
-5. **Compare** the original and the compiled prompt in the simulator. The engine does not read the prompt, and every number says whether it was counted, estimated or simulated.
+2. **Answer what matters.** Citripio flags vague words, unclear references, contradictions and missing context, and asks up to five questions per round.
+3. **Review the interpretation.** Each item is labeled as yours, from your files, inferred or needing confirmation. Accept, edit or reject each one, then approve the result.
+4. **Export** to Markdown, JSON, YAML, an Agent Skill or files for Claude Code, Codex, Gemini CLI, OpenCode, Copilot and Cursor, one by one or as a ZIP.
+5. **Compare** the original and the compiled prompt in the simulator. The engine doesn't read the prompts, and every number is labeled as counted, estimated or simulated.
 
-It works offline with rules. You can also connect an API key, a local model, Codex through a local companion, or carry the request to your own client by hand. Nothing is sent before you see it.
+It works offline, using rules. You can also connect an API key, a local model or Codex (through a local companion), or paste the request into your own client. You always see what will be sent before it goes out.
 
-[**▶ Watch the demo**](docs/citripio-demo.en.mp4) ([in Spanish](docs/citripio-demo.es.mp4)): from a one-line request to a package and a simulated run, with the offline engine. The recorder checks each step and fails if the page sends anything outside its own site.
+[**▶ Watch the demo**](docs/citripio-demo.en.mp4) ([in Spanish](docs/citripio-demo.es.mp4)): from a one-line request to an exported package and a simulated run, using the offline engine. The recording script checks each step and fails if the page sends anything to another site.
 
-> **Experimental.** The connections to OpenAI, Anthropic, Gemini, Ollama and LM Studio are tested with simulated responses only, and Codex only with a fake local model. See [what was tested](docs/citripio/providers.md#what-was-tested).
+> **Experimental.** The connections to OpenAI, Anthropic, Gemini, Ollama and LM Studio have only been tested with simulated responses, and Codex only with a fake local model. See [what was tested](docs/citripio/providers.md#what-was-tested).
 
 Read more: [architecture](docs/citripio/architecture.md) · [providers](docs/citripio/providers.md) · [privacy](docs/citripio/privacy.md) · [examples](docs/citripio/examples.md)
 
