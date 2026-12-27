@@ -129,7 +129,7 @@
 .lab-dialog-body { padding: 16px 20px; }
 .lab-dialog-body > header { display: flex; justify-content: space-between; align-items: center; }
 .lab-dialog h2 { margin: 0; font-size: 17px; }
-.lab-dialog .code { max-height: 260px; }
+.lab-dialog .code { max-height: 42vh; }
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 10px 0; font-size: 12.5px; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
@@ -162,7 +162,7 @@
 .verdict { margin: 8px 0 12px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .criterion { display: flex; gap: 8px; padding: 3px 0; line-height: 1.4; }
 .criterion small { display: block; color: var(--muted); overflow-wrap: anywhere; }
-.criterion .mark { width: 14px; font-weight: 700; color: var(--muted); }
+.criterion .mark { width: 14px; flex-shrink: 0; font-weight: 700; color: var(--muted); }
 .criterion.met .mark { color: var(--ok); }
 .criterion.unmet .mark { color: var(--warn); }
 .metric-origin { font-family: ui-sans-serif, system-ui; font-size: 11px; border: 1px solid; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
