@@ -4,6 +4,8 @@ export interface Scenario {
   id: string;
   title: string;
   prompt: string;
+  /** Size of the instruction itself, in tokens. Omitted = too small to matter (the built-in scenarios). */
+  promptTokens?: number;
   /** Units of work required to finish. */
   workUnits: number;
   /** How many independent pieces the work splits into (1 = not parallelizable). */
