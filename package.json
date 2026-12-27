@@ -11,7 +11,8 @@
     "test": "vitest run",
     "calibrate": "vitest run src/domain/calibrate.test.ts",
     "scan": "node scripts/scan-harness.mjs",
-    "record": "node scripts/record-demo.mjs"
+    "record": "node scripts/record-demo.mjs",
+    "companion": "node scripts/citripio-companion/index.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
