@@ -47,14 +47,14 @@ const W = {
   },
   en: {
     draft: "Incomplete draft by Citripio: some points are still unconfirmed.",
-    criteria: "Acceptance criteria", none: "The user confirmed no acceptance criteria.", suggested: "Suggested by Citripio, unconfirmed",
+    criteria: "Acceptance criteria", none: "The user has not confirmed any acceptance criteria.", suggested: "Suggested by Citripio, unconfirmed",
     project: "Project instructions", merge: "Proposed by Citripio. Review it and merge it by hand: do not replace an existing file.",
     context: "Context", constraints: "Constraints", stack: "Technologies",
-    when: "Use it when the user asks for this same kind of task.", adapt: "This content came from one concrete task. Before applying it, check which context still holds.",
+    when: "Use it when the user asks for this kind of task.", adapt: "This content came from one specific task. Before applying it, check which parts still apply.",
     how: "How to use TASK.md", open: (n: string) => `1. Open ${n} in your project folder.\n2. Paste the content of TASK.md, or copy the file into the project and ask it to read it.`,
     skill: (p: string) => `The skill is for reuse: copy it as \`${p}\`.`,
-    persistent: (p: string) => `\`${p}\` affects every later session in the project. If it already exists, merge only what helps you.`,
-    optional: "Optional files", noConfig: "Citripio generates no tool configuration or permissions.",
+    persistent: (p: string) => `\`${p}\` affects every later session in the project. If it already exists, merge only the parts you need.`,
+    optional: "Optional files", noConfig: "Citripio does not generate tool configuration or permissions.",
   },
 } as const;
 

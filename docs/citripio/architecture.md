@@ -1,6 +1,6 @@
 # Citripio Lab: architecture
 
-Citripio turns a human request into an agent-ready prompt. It asks about what is missing, keeps inferences apart from facts, and lets a person decide.
+Citripio turns a human request into an agent-ready prompt. It asks about what's missing, keeps facts and inferences separate, and leaves the decisions to a person.
 
 ## Layers
 
@@ -23,10 +23,10 @@ scripts/citripio-companion/   optional local bridge to Codex
 ## Decisions
 
 - **The interpreter and the target are independent.** `AIProvider` produces an `IntentSpecification`. A `HarnessExporter` turns it into files. Neither knows about the other.
-- **Facts and inferences never mix.** The plain lists of a specification hold only what the user stated or accepted. A model has to quote the user to claim a statement. If the quote is not in the input, the point becomes a suggestion to confirm.
-- **The same rules judge every engine.** A provider never validates its own prompt. "Validated" means that the intent was confirmed, nothing blocking is open, and no requirement was lost. It does not predict success.
+- **Facts and inferences never mix.** The plain lists of a specification hold only what the user stated or accepted. A model has to quote the user to claim a statement. If the quote is not in the input, the item becomes a suggestion that needs confirmation.
+- **The same rules judge every engine.** A provider never validates its own prompt. "Validated" means that the intent was confirmed, nothing required is still open, and no requirement was lost. It does not predict success.
 - **Every step is a declared transition.** An undeclared one throws. Question rounds, retries and regenerations have limits the user can change. The log stores state names, never text.
-- **What you preview is what is sent.** `session.outgoing()` builds the preview with the function that prepares the call.
+- **What you preview is what gets sent.** `session.outgoing()` builds the preview with the same function that prepares the call.
 - **No new dependencies.** ZIP, YAML output, schema validation and diff are small modules with tests.
 
 ## State machine
@@ -49,8 +49,8 @@ READY_TO_EXPORT ⇄ SIMULATION, READY_TO_EXPORT → EXPORTED
 
 ## The comparison
 
-A is the original text and B the compiled prompt. Both run on the same built-in workload with the same seeds. **The engine does not read the prompt**, so the simulated numbers depend only on its size and on one optional hypothesis, the extra failure risk per open question, which starts at 0. The table labels each number as counted, estimate, simulated or real execution. Citripio runs no real execution, so that row is always "Not available".
+A is the original text and B the compiled prompt. Both run on the same built-in workload with the same seeds. **The engine does not read the prompt**, so the simulated numbers depend only on its size and on one optional hypothesis, the extra failure risk per open question, which starts at 0. The table labels each number as counted, estimate, simulated or real execution. Citripio never runs a real agent, so that row is always "Not available".
 
 ## Citripio Intent Package v1
 
-An experimental format of this project, not an industry standard. The ZIP always has `manifest.json`, `intent.json` and `PROMPT.md`, which is enough to import it back. `PROMPT.md` is for one task, `SKILL.md` for reuse, and `intent.json` for programs. Skills and project files (`CLAUDE.md`, `AGENTS.md`…) start unselected because they affect later sessions. Citripio never writes into your project.
+An experimental format created for this project, not an industry standard. The ZIP always has `manifest.json`, `intent.json` and `PROMPT.md`, which is enough to import it back. `PROMPT.md` is for one task, `SKILL.md` for reuse, and `intent.json` for programs. Skills and project files (`CLAUDE.md`, `AGENTS.md`…) are not selected by default because they affect future sessions. Citripio never writes into your project.
