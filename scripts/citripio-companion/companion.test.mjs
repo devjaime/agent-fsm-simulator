@@ -108,6 +108,7 @@ function fakeCodex(onTurn) {
         seen.push(m);
         if (m.method === "initialize") out({ id: m.id, result: {} });
         if (m.method === "account/read") out({ id: m.id, result: { account: { type: "chatgpt", email: "someone@example.com", planType: "plus" } } });
+        if (m.method === "config/read") out({ id: m.id, result: { config: { mcp_servers: { mail: { command: "x" }, "a.b": { url: "y" } } } } });
         if (m.method === "thread/start") out({ id: m.id, result: { thread: { id: "t1" } } });
         if (m.method === "turn/start") {
           out({ id: m.id, result: { turn: { id: "u1" } } });
@@ -146,6 +147,22 @@ describe("codex runner", () => {
     const approval = fakeCodex((out) => out({ id: 99, method: "item/commandExecution/requestApproval", params: {} }));
     await expect(createCodexRunner({ spawn: approval.spawn }).run(task)).rejects.toMatchObject({ code: "tool_blocked" });
     await vi.waitFor(() => expect(approval.seen.find((m) => m.id === 99)).toHaveProperty("error"));
+  });
+
+  // Found with a real codex-cli: an approved MCP tool ran before the turn could be stopped.
+  it("turns off the MCP servers and notifier of the user's own configuration", async () => {
+    const { spawn, seen } = fakeCodex((out) => [item("agentMessage", { text: "{}" }), done].forEach(out));
+    await createCodexRunner({ spawn }).run(task);
+    expect(seen.find((m) => m.method === "thread/start").params.config).toEqual({ mcp_servers: { mail: { enabled: false }, "a.b": { enabled: false } } });
+    expect(CODEX_ARGS).toContain("notify=[]");
+    const started = fakeCodex((out) => out({ method: "mcpServer/startupStatus/updated", params: { name: "mail", status: "starting" } }));
+    await expect(createCodexRunner({ spawn: started.spawn }).run(task)).rejects.toMatchObject({ code: "tool_blocked" });
+  });
+
+  it("removes keys and local paths from Codex errors", async () => {
+    const message = "Bad key sk-proj-abcdef123456 in /Users/ana/.codex/auth.json, try again";
+    const failed = fakeCodex((out) => out({ method: "turn/completed", params: { turn: { status: "failed", error: { message } } } }));
+    await expect(createCodexRunner({ spawn: failed.spawn }).run(task)).rejects.toThrow("Bad key [removed] in [path], try again");
   });
 
   it("reports cancellation, timeout, failure and a missing Codex", async () => {

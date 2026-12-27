@@ -16,7 +16,17 @@ const DISABLED = [
   "shell_tool", "unified_exec", "apps", "plugins", "remote_plugin", "hooks", "multi_agent", "browser_use", "browser_use_external",
   "computer_use", "in_app_browser", "image_generation", "view_image", "goals", "memories", "tool_suggest", "skill_search", "shell_snapshot", "sleep_tool",
 ];
-export const CODEX_ARGS = ["app-server", ...DISABLED.flatMap((f) => ["-c", `features.${f}=false`]), "-c", 'web_search="disabled"'];
+export const CODEX_ARGS = [
+  "app-server", ...DISABLED.flatMap((f) => ["-c", `features.${f}=false`]), "-c", 'web_search="disabled"',
+  // The user's own notifier is a program that Codex runs when a turn ends.
+  "-c", "notify=[]",
+];
+
+/** Codex errors reach the page, so keys and local paths are removed first. */
+const publicMessage = (text) => String(text ?? "")
+  .replace(/\b(?:sk|sess|key)-[\w*-]{6,}|\beyJ[\w.-]{10,}|\bBearer\s+\S+/gi, "[removed]")
+  .replace(/(?:\/(?:Users|home|private|var|tmp|root)\/|\b[A-Z]:\\)[^\s"',;:)]*/g, "[path]")
+  .slice(0, 200);
 
 /** Only these items may appear in a turn. Anything else means a tool ran, and stops the turn. */
 const HARMLESS = new Set(["userMessage", "agentMessage", "reasoning", "plan", "contextCompaction"]);
@@ -62,7 +72,7 @@ export function createCodexRunner({ spawn = nodeSpawn, timeoutMs = 180_000, comm
       else if (pending.has(m.id)) {
         const { resolve, reject } = pending.get(m.id);
         pending.delete(m.id);
-        if (m.error) reject(new CompanionError("codex_failed", String(m.error.message ?? "").slice(0, 200)));
+        if (m.error) reject(new CompanionError("codex_failed", publicMessage(m.error.message)));
         else resolve(m.result);
       }
     });
@@ -94,16 +104,22 @@ export function createCodexRunner({ spawn = nodeSpawn, timeoutMs = 180_000, comm
       const finished = new Promise((resolve, reject) => {
         on((method, params) => {
           const type = params.item?.type;
+          // MCP servers are turned off below. If one starts anyway, stop before the model can call it.
+          if (method.startsWith("mcpServer/")) return stop(new CompanionError("tool_blocked", "An MCP server started"));
           if ((method === "item/started" || method === "item/completed") && !HARMLESS.has(type)) return stop(new CompanionError("tool_blocked", "Codex tried to use a tool"));
           if (method === "item/completed" && type === "agentMessage") text = params.item.text;
           if (method === "turn/completed") {
             if (params.turn?.status === "completed") resolve();
-            else reject(new CompanionError("codex_failed", String(params.turn?.error?.message ?? params.turn?.status ?? "").slice(0, 200)));
+            else reject(new CompanionError("codex_failed", publicMessage(params.turn?.error?.message ?? params.turn?.status)));
           }
         });
       });
       finished.catch(() => {});
+      // Codex loads the MCP servers of the user's config.toml, and a call runs before it can be stopped.
+      const { config } = await call("config/read", { includeLayers: false });
+      const servers = Object.keys(config.mcp_servers ?? {});
       const { thread } = await call("thread/start", {
+        config: { mcp_servers: Object.fromEntries(servers.map((name) => [name, { enabled: false }])) },
         cwd, sandbox: "read-only", approvalPolicy: "never", ephemeral: true, baseInstructions: system,
         developerInstructions: "Answer with the requested JSON only. Never use tools.",
       });
