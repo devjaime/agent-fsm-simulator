@@ -32,7 +32,8 @@ const companion = createCompanion({
   runner: createCodexRunner(), origins: options.origins, ttlMs: options.minutes * 60_000,
   onClose: (reason) => console.log(`Stopped: ${reason}.`),
 });
-for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => companion.close("you ended it"));
+// SIGHUP: the terminal window was closed.
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => companion.close("you ended it"));
 
 try {
   const port = await companion.listen(options.port);

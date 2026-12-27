@@ -55,7 +55,8 @@ Paste the temporary token it prints. Options: `--port`, `--minutes` and `--origi
 - It turns off the MCP servers and the `notify` program of your Codex configuration for its own turns. If an MCP server starts anyway, it stops the turn.
 - Codex still adds your global `AGENTS.md` (in `CODEX_HOME`) to what it sends to OpenAI, as in any Codex session. The preview in the lab cannot show it.
 - It never opens or returns your Codex credentials. Error messages lose keys in common formats, and are cut where a local path starts.
-- It stops after 30 minutes, on Ctrl+C, from the page, or after 20 wrong tokens.
+- It ignores `AGENTS.md` files and `.codex` folders in the parents of that temporary folder, which other users may be able to write.
+- It stops after 30 minutes, on Ctrl+C, when you close the terminal, from the page, or after 20 wrong tokens. Any Codex process still running is ended with it. The exception is a forced kill (`kill -9`), which no program can handle: a turn in progress may go on until it finishes.
 
 ## Custom provider
 

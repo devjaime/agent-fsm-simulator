@@ -1,6 +1,8 @@
 import { EventEmitter } from "node:events";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CODEX_ARGS, CompanionError, createCodexRunner } from "./codex.mjs";
@@ -191,6 +193,42 @@ describe("codex runner", () => {
       expect(await createCodexRunner({ spawn, timeoutMs: 500 }).run(task).catch((e) => e.message)).toBe(clean);
     }
   });
+
+  it("ignores instructions and settings planted in the parent folders", () => {
+    expect(CODEX_ARGS).toContain("project_root_markers=[]");
+    expect(CODEX_ARGS).toContain("project_doc_max_bytes=0");
+  });
+
+  it.skipIf(process.platform === "win32")("ends a real Codex that ignores the signal, and its children", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "stubborn-"));
+    const alive = (pid) => {
+      try {
+        return process.kill(pid, 0);
+      } catch {
+        return false;
+      }
+    };
+    let pids = [];
+    try {
+      const command = join(dir, "codex");
+      const stubborn = 'process.on("SIGTERM", () => {}); setInterval(() => {}, 1000);';
+      writeFileSync(command, `#!${process.execPath}
+${stubborn}
+const child = require("node:child_process").spawn(process.execPath, ["-e", ${JSON.stringify(`${stubborn} console.log("up")`)}]);
+child.stdout.once("data", () => require("node:fs").writeFileSync(${JSON.stringify(join(dir, "pids"))}, process.pid + " " + child.pid));
+`, { mode: 0o755 });
+      const cancel = new AbortController();
+      const run = createCodexRunner({ command }).status(cancel.signal);
+      const failed = expect(run).rejects.toMatchObject({ code: "cancelled" });
+      await vi.waitFor(() => expect((pids = readFileSync(join(dir, "pids"), "utf8").split(" ").map(Number))).toHaveLength(2), { timeout: 5_000 });
+      cancel.abort();
+      await failed;
+      await vi.waitFor(() => expect(pids.filter(alive)).toEqual([]), { timeout: 4_000 });
+    } finally {
+      for (const pid of pids.filter(alive)) process.kill(pid, "SIGKILL");
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 12_000);
 
   it("reports cancellation, timeout, failure and a missing Codex", async () => {
     const c = new AbortController();
