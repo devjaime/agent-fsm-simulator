@@ -1,5 +1,7 @@
 <div align="center">
 
+**English** · [Español](README.es.md)
+
 # Agent FSM Simulator
 
 **Watch AI coding agents, subagents, 1000-agent fleets, agent swarms and git-worktree fleets run as finite state machines.**
@@ -13,7 +15,7 @@ See context fill up, delegation waves, compactions, loops, rate limits and cost,
 [![Tested with Vitest](https://img.shields.io/badge/tested%20with-Vitest-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
-[**Try it live →**](https://agent-fsm-simulator.vercel.app) · [**▶ Watch the 2½-minute tour**](docs/demo.mp4) (Spanish UI)
+[**Try it live →**](https://agent-fsm-simulator.vercel.app) · [**▶ Watch the 2½-minute tour**](docs/demo.mp4) (Spanish UI) · [**▶ See Citripio Lab in action**](docs/citripio-demo.en.mp4)
 
 <img src="docs/screenshot-solo.png" alt="An Opus orchestrator delegating a research task to four Sonnet subagents, with each agent's context ring, the state-machine diagram and the context timeline" width="100%" />
 
@@ -33,10 +35,11 @@ This simulator makes that visible. Every agent is a finite state machine that ca
 - **Swarm mode:** identical pentest agents with no orchestrator, coordinating through a substrate, a shared graph DB and a chat, animated over the attack surface.
 - **Orca mode:** parallel coding agents in git worktrees, drawn as a live git graph with setup, review, CI, merges, conflicts and the one human who reviews every diff.
 - **17 model profiles** from Anthropic, OpenAI, Google and Chinese labs, each tagged official, reported or hypothetical. You can edit them in the *Model lab*.
+- **Citripio Lab (experimental):** describe a task in your own words, find out what is missing, and export the result to your AI harness.
 - **Import your own harness.** A local scanner reads your Claude Code, OpenCode or Codex setup. Nothing leaves your machine.
 - **Benchmark** runs the same mission over many seeds for every model.
 - **English and Spanish**, switchable at any time.
-- **Runs fully in the browser**, as a static site: no backend, no API keys.
+- **Runs fully in the browser**, as a static site: no backend, and no API keys needed.
 
 ## Quick start
 
@@ -58,7 +61,9 @@ Then open http://localhost:5173.
 | `npm run build` | Type-check and build the static site into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run scan` | Snapshot your local agent harness into `harness-profile.json` |
+| `npm run companion` | Optional: let Citripio Lab use your own Codex sign-in, on this computer only |
 | `npm run record` | Re-record the tour video and fleet screenshot in `docs/` |
+| `npm run record:lab` | Re-record the Citripio Lab video in `docs/` |
 
 ## How to play
 
@@ -147,6 +152,28 @@ Orca missions follow the use cases of [Orca: una flota de agentes con git worktr
 | 14 | Best of N | one real fix merged, ≤$2, ≤330 s, clean | N = 1, rubber stamp |
 | 15 | Checkout QA with a coordinator | 4 good reports, ≤$1.40, ≤400 s | Polling coordinator, shared folder |
 
+## Citripio Lab
+
+> Think in human language. Compile for AI agents.
+
+<img src="docs/screenshot-citripio.jpg" alt="Citripio Lab with a request on the left, the questions it raises in the middle and a live compiled prompt on the right" width="100%" />
+
+Open **Citripio Lab** in the top bar (or add `#citripio` to the address).
+
+1. **Describe what you want**, however incomplete. Six examples are included.
+2. **Answer what matters.** Citripio points out vague words, open references, contradictions and missing context, in rounds of at most five questions.
+3. **Review the interpretation.** Each point is tagged as yours, from your files, inferred or to confirm. Accept, edit or reject it, then approve.
+4. **Export** Markdown, JSON, YAML, an Agent Skill or files for Claude Code, Codex, Gemini CLI, OpenCode, Copilot and Cursor, one by one or as a ZIP.
+5. **Compare** the original and the compiled prompt in the simulator. The engine does not read the prompt, and every number says whether it was counted, estimated or simulated.
+
+It works offline with rules. You can also connect an API key, a local model, Codex through a local companion, or carry the request to your own client by hand. Nothing is sent before you see it.
+
+[**▶ Watch the demo**](docs/citripio-demo.en.mp4) ([in Spanish](docs/citripio-demo.es.mp4)): from a one-line request to a package and a simulated run, with the offline engine. The recorder checks each step and fails if the page sends anything outside its own site.
+
+> **Experimental.** The connections to OpenAI, Anthropic, Gemini, Ollama and LM Studio are tested with simulated responses only, and Codex only with a fake local model. See [what was tested](docs/citripio/providers.md#what-was-tested).
+
+Read more: [architecture](docs/citripio/architecture.md) · [providers](docs/citripio/providers.md) · [privacy](docs/citripio/privacy.md) · [examples](docs/citripio/examples.md)
+
 ## Simulate your own harness
 
 `npm run scan` reads your local agent configuration and writes `harness-profile.json`. In the app, use **My harness → Import my harness** or drop the file on the card. Every mission then runs with your real setup: the loadout sliders lock to the measured counts, and the startup-context breakdown uses the measured sizes.
@@ -227,13 +254,17 @@ src/
     scenarios.ts       missions, naive setups, challenges
     benchmark.ts       multi-seed runs
     harness.ts         harness-profile schema, validation, loadout mapping
+    citripio/          Citripio Lab: intent schema, state machine, compiler, exporters, providers
   app/                 React UI
     useSimulation.ts   drives a run on its clock; panels re-render ~8×/s
+    lab/               Citripio Lab panels, loaded on demand
     components/        top bar, cards, stage, charts, log, inspectors, modals
   ui/                  canvas renderers (agent tree, fleet grid, swarm graph, git graph, FSM diagram, charts) and i18n
 scripts/
   scan-harness.mjs     local harness scanner (Node, no dependencies)
+  citripio-companion/  optional loopback bridge to Codex for Citripio Lab
   record-demo.mjs      records docs/demo.mp4 and docs/screenshot-fleet.png (Playwright)
+  record-citripio.mjs  records and checks the Citripio Lab demo (docs/citripio-demo.<lang>.mp4)
 ```
 
 ## Recording the demo
@@ -244,6 +275,7 @@ scripts/
 npm run record                                  # Spanish tour against the live site
 npm run record -- --lang en                     # English UI and captions
 npm run record -- --url http://localhost:5173   # against your dev server
+npm run record:lab -- --lang en                 # Citripio Lab demo, same options
 ```
 
 Without Chrome, run `npx playwright install chromium` and add `--channel chromium`.

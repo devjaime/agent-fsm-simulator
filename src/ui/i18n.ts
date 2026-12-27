@@ -4,6 +4,12 @@ export type Lang = "en" | "es";
 const D: Record<string, [string, string]> = {
   // header & layout
   "app.subtitle": ["Orchestrators, subagents, context & loops — as a state machine", "Orquestadores, subagentes, contexto y loops — como máquina de estados"],
+  "nav.label": ["Sections", "Secciones"],
+  "nav.sim": ["Simulator", "Simulador"],
+  "nav.lab": ["Citripio Lab", "Citripio Lab"],
+  "nav.experimental": ["Experimental", "Experimental"],
+  "nav.loading": ["Loading Citripio Lab…", "Cargando Citripio Lab…"],
+  "group.citripio": ["Citripio Lab · your prompts", "Citripio Lab · tus prompts"],
   "ctl.scenario": ["Scenario", "Escenario"],
   "ctl.orch": ["Orchestrator", "Orquestador"],
   "ctl.sub": ["Subagents", "Subagentes"],
@@ -727,6 +733,11 @@ function detect(): Lang {
     /* storage unavailable */
   }
   return navigator.language?.toLowerCase().startsWith("es") ? "es" : "en";
+}
+
+/** Adds a section's own strings. Sections loaded on demand bring theirs with them. */
+export function extend(entries: Record<string, [string, string]>): void {
+  Object.assign(D, entries);
 }
 
 export function getLang(): Lang {

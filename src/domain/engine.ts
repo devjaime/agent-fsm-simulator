@@ -204,7 +204,7 @@ export class Simulation {
       id: role === "orchestrator" ? "main" : `sub-${this.childSeq}`,
       name, role, parentId, model, state: "idle", busy: 0,
       ctxBase: startupTokens(this.loadout, this.cfg.settings, role).total,
-      ctxHistory: 0, peakTokens: 0, peakFill: 0,
+      ctxHistory: role === "orchestrator" ? this.cfg.scenario.promptTokens ?? 0 : 0, peakTokens: 0, peakFill: 0,
       workTotal: work, workDone: 0, workAssigned: 0,
       turns: 0, repeatCount: 0, verifyFails: 0, loopTurns: 0, loops: 0, compactions: 0, skillsLoaded: 0,
       reliabilityMod: 0, flakeMitigated: false, specialist: false, children: [],
