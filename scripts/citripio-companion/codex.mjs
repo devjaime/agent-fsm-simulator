@@ -22,11 +22,23 @@ export const CODEX_ARGS = [
   "-c", "notify=[]",
 ];
 
-/** Codex errors reach the page, so keys and local paths are removed first. */
+/**
+ * Codex errors reach the page, so keys and local paths are removed first. A path may contain spaces,
+ * so nothing marks its end: the message is cut where the first one starts. Web addresses stay.
+ */
 const publicMessage = (text) => String(text ?? "")
   .replace(/\b(?:sk|sess|key)-[\w*-]{6,}|\beyJ[\w.-]{10,}|\bBearer\s+\S+/gi, "[removed]")
-  .replace(/(?:\/(?:Users|home|private|var|tmp|root)\/|\b[A-Z]:\\)[^\s"',;:)]*/g, "[path]")
+  .replace(/(?:\bfile:|~[\\/]|\b[a-z]:[\\/]|\\\\|(?<![\w/.])\/(?=[^\s/]))[\s\S]*$/i, "[path]")
   .slice(0, 200);
+
+const isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** Names of the configured MCP servers. Without a readable answer they cannot be turned off, so nothing runs. */
+function mcpServers(reply) {
+  const servers = isObject(reply?.config) ? (reply.config.mcp_servers ?? {}) : null;
+  if (!isObject(servers)) throw new CompanionError("codex_failed", "Codex did not report its configuration");
+  return Object.keys(servers);
+}
 
 /** Only these items may appear in a turn. Anything else means a tool ran, and stops the turn. */
 const HARMLESS = new Set(["userMessage", "agentMessage", "reasoning", "plan", "contextCompaction"]);
@@ -116,8 +128,7 @@ export function createCodexRunner({ spawn = nodeSpawn, timeoutMs = 180_000, comm
       });
       finished.catch(() => {});
       // Codex loads the MCP servers of the user's config.toml, and a call runs before it can be stopped.
-      const { config } = await call("config/read", { includeLayers: false });
-      const servers = Object.keys(config.mcp_servers ?? {});
+      const servers = mcpServers(await call("config/read", { includeLayers: false }));
       const { thread } = await call("thread/start", {
         config: { mcp_servers: Object.fromEntries(servers.map((name) => [name, { enabled: false }])) },
         cwd, sandbox: "read-only", approvalPolicy: "never", ephemeral: true, baseInstructions: system,

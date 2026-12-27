@@ -54,7 +54,7 @@ Paste the temporary token it prints. Options: `--port`, `--minutes` and `--origi
 - It starts Codex in an empty temporary folder, with tools disabled and a read-only sandbox. If a tool runs anyway, it stops the turn. A read-only sandbox can still read files, which is why tools are disabled.
 - It turns off the MCP servers and the `notify` program of your Codex configuration for its own turns. If an MCP server starts anyway, it stops the turn.
 - Codex still adds your global `AGENTS.md` (in `CODEX_HOME`) to what it sends to OpenAI, as in any Codex session. The preview in the lab cannot show it.
-- It never opens or returns your Codex credentials. Keys and local paths are removed from error messages.
+- It never opens or returns your Codex credentials. Error messages lose keys in common formats, and are cut where a local path starts.
 - It stops after 30 minutes, on Ctrl+C, from the page, or after 20 wrong tokens.
 
 ## Custom provider

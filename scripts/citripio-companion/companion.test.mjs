@@ -96,7 +96,7 @@ describe("companion server", () => {
 });
 
 /** A fake `codex app-server` that follows the protocol. */
-function fakeCodex(onTurn) {
+function fakeCodex(onTurn, configReply = { result: { config: { mcp_servers: { mail: { command: "x" }, "a.b": { url: "y" } } } } }) {
   const seen = [];
   const spawn = vi.fn(() => {
     const child = Object.assign(new EventEmitter(), { stdin: new PassThrough(), stdout: new PassThrough(), kill: vi.fn() });
@@ -108,7 +108,7 @@ function fakeCodex(onTurn) {
         seen.push(m);
         if (m.method === "initialize") out({ id: m.id, result: {} });
         if (m.method === "account/read") out({ id: m.id, result: { account: { type: "chatgpt", email: "someone@example.com", planType: "plus" } } });
-        if (m.method === "config/read") out({ id: m.id, result: { config: { mcp_servers: { mail: { command: "x" }, "a.b": { url: "y" } } } } });
+        if (m.method === "config/read") out({ id: m.id, ...configReply });
         if (m.method === "thread/start") out({ id: m.id, result: { thread: { id: "t1" } } });
         if (m.method === "turn/start") {
           out({ id: m.id, result: { turn: { id: "u1" } } });
@@ -159,10 +159,37 @@ describe("codex runner", () => {
     await expect(createCodexRunner({ spawn: started.spawn }).run(task)).rejects.toMatchObject({ code: "tool_blocked" });
   });
 
-  it("removes keys and local paths from Codex errors", async () => {
-    const message = "Bad key sk-proj-abcdef123456 in /Users/ana/.codex/auth.json, try again";
-    const failed = fakeCodex((out) => out({ method: "turn/completed", params: { turn: { status: "failed", error: { message } } } }));
-    await expect(createCodexRunner({ spawn: failed.spawn }).run(task)).rejects.toThrow("Bad key [removed] in [path], try again");
+  it("does not start a turn when Codex does not report its configuration", async () => {
+    const replies = [{ result: {} }, { result: null }, { result: { config: null } }, { result: { config: { mcp_servers: ["mail"] } } }, { result: { config: { mcp_servers: "mail" } } }, { error: { message: "unknown method" } }];
+    for (const reply of replies) {
+      const { spawn, seen } = fakeCodex(undefined, reply);
+      const error = await createCodexRunner({ spawn, timeoutMs: 500 }).run(task).catch((e) => e);
+      expect(error, JSON.stringify(reply)).toBeInstanceOf(CompanionError);
+      expect(error.code).toBe("codex_failed");
+      expect(seen.some((m) => m.method === "thread/start")).toBe(false);
+    }
+    for (const config of [{}, { mcp_servers: null }]) {
+      const { spawn } = fakeCodex((out) => [item("agentMessage", { text: "{}" }), done].forEach(out), { result: { config } });
+      expect(await createCodexRunner({ spawn }).run(task)).toBe("{}");
+    }
+  });
+
+  it.each([
+    ["Bad key sk-proj-abcdef123456, try again", "Bad key [removed], try again"],
+    ["cannot read /Users/ana maria/.codex/auth.json", "cannot read [path]"],
+    ["cannot read '/opt/my codex/auth.json': denied", "cannot read '[path]"],
+    ["cannot read ~/.codex/auth.json", "cannot read [path]"],
+    ["cannot read c:\\Users\\Ana Maria\\auth.json", "cannot read [path]"],
+    ["cannot read \\\\server\\ana\\auth.json", "cannot read [path]"],
+    ["cannot read file:///Users/ana/auth.json", "cannot read [path]"],
+    ["error:/srv/ana/config.toml", "error:[path]"],
+    ["401 from https://api.openai.com/v1/responses and/or a proxy", "401 from https://api.openai.com/v1/responses and/or a proxy"],
+  ])("cleans the error %j in turns and in requests", async (message, clean) => {
+    const turn = fakeCodex((out) => out({ method: "turn/completed", params: { turn: { status: "failed", error: { message } } } }));
+    const request = fakeCodex(undefined, { error: { message } });
+    for (const { spawn } of [turn, request]) {
+      expect(await createCodexRunner({ spawn, timeoutMs: 500 }).run(task).catch((e) => e.message)).toBe(clean);
+    }
   });
 
   it("reports cancellation, timeout, failure and a missing Codex", async () => {
