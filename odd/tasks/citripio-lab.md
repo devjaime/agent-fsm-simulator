@@ -24,11 +24,11 @@ Section numbers (§) point to the verbatim request in L1.
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
 | T1 | S1–S3, S9 | inline | done: 28 tests | feat(citripio): add intent domain |
-| T2 | S4 | inline | pending | |
-| T3 | S5, S6 | inline | pending | |
-| T4 | S7, S8 | inline | pending | |
-| T5 | S10 | inline | pending | |
-| T6 | S11 | inline | pending | |
+| T2 | S4 | inline | done | 1625333 |
+| T3 | S5, S6 | inline | done | 031fb3d |
+| T4 | S7, S8 | inline | done | c53a296, 1b46059 |
+| T5 | S10 | inline | done | 4a1a80d, b38bbb2 |
+| T6 | S11 | inline | done | docs commit |
 
 Route evidence: every unit depends on the specification schema of T1, so there are no independent parallel units and no writer trigger.
 
@@ -796,3 +796,6 @@ Route evidence: every unit depends on the specification schema of T1, so there a
 > Lo interesante de este proyecto es que podrías experimentar con una hipótesis concreta de ingeniería de IA.
 
 - L2 (2026-12-26): baseline before any change: 57 tests passed, 2 skipped (calibration), build OK.
+- L3 (2026-12-27): the command that created the companion in one go was denied; the user chose "Crearlo por partes (Recommended)", so it was written file by file.
+- L4 (2026-12-27): browser check at 1440x900 and 375x812, EN and ES: offline flow, questions, approval, state machine, quality, comparison, export dialog, send to simulator, manual mode, history on/off, a custom provider against a local mock (anonymize and restore, unsupported quote demoted to a suggestion), and the real companion with an empty CODEX_HOME (verify, disconnect). No horizontal overflow, no console errors from the app.
+- L5 (2026-12-27): not validated: real calls to OpenAI, Anthropic, Gemini, Ollama and LM Studio, a real Codex turn, dictation, and the local network prompt from the HTTPS site.
