@@ -172,6 +172,17 @@ It works offline, using rules. You can also connect an API key, a local model or
 
 > **Experimental.** The connections to OpenAI, Anthropic, Gemini, Ollama and LM Studio have only been tested with simulated responses. Codex was also tested with a real ChatGPT sign-in, on one short request. See [what was tested](docs/citripio/providers.md#what-was-tested).
 
+### Citripio, the simple app
+
+For people who are not technical: say or type what you want, tap **Create my prompt** and copy it. The prompt keeps your words in order and tells the AI to ask about whatever is missing.
+
+Open [`/prompt/`](https://agent-fsm-simulator.vercel.app/prompt/) and install it if you like:
+
+- **Android and desktop Chrome or Edge:** tap *Install* in the app, or use the browser's own option.
+- **iPhone and iPad:** tap *Share*, then *Add to Home Screen*.
+
+Once opened, it works offline, and it neither stores nor sends what you write. Dictation is the exception: the browser turns your voice into text, and may send it to its own service and need a connection.
+
 Read more: [architecture](docs/citripio/architecture.md) · [providers](docs/citripio/providers.md) · [privacy](docs/citripio/privacy.md) · [examples](docs/citripio/examples.md)
 
 ## Simulate your own harness
@@ -259,6 +270,7 @@ src/
     useSimulation.ts   drives a run on its clock; panels re-render ~8×/s
     lab/               Citripio Lab panels, loaded on demand
     components/        top bar, cards, stage, charts, log, inspectors, modals
+  simple/              the simple installable app, served at /prompt/
   ui/                  canvas renderers (agent tree, fleet grid, swarm graph, git graph, FSM diagram, charts) and i18n
 scripts/
   scan-harness.mjs     local harness scanner (Node, no dependencies)
