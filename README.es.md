@@ -172,6 +172,17 @@ Funciona sin conexión, con reglas. También puedes conectar una clave de API, u
 
 > **Experimental.** Las conexiones con OpenAI, Anthropic, Gemini, Ollama y LM Studio solo se probaron con respuestas simuladas. Codex también se probó con una sesión real de ChatGPT, con un único pedido corto. Consulta [qué se probó](docs/citripio/providers.md#what-was-tested) (en inglés).
 
+### Citripio, la app simple
+
+Para personas que no son técnicas: di o escribe lo que quieres, toca **Crear mi prompt** y cópialo. El prompt ordena tus palabras y le pide a la IA que pregunte lo que falte.
+
+Abre [`/prompt/`](https://agent-fsm-simulator.vercel.app/prompt/) e instálala si quieres:
+
+- **Android y Chrome o Edge de escritorio:** toca *Instalar* en la app, o usa la opción del navegador.
+- **iPhone y iPad:** toca *Compartir* y luego *Agregar a inicio*.
+
+Una vez abierta funciona sin conexión, y no guarda ni envía lo que escribes. El dictado es la excepción: el navegador convierte la voz en texto, y puede enviarla a su propio servicio y necesitar conexión.
+
 Más información, en inglés: [arquitectura](docs/citripio/architecture.md) · [proveedores](docs/citripio/providers.md) · [privacidad](docs/citripio/privacy.md) · [ejemplos](docs/citripio/examples.md)
 
 ## Simula tu propio harness
@@ -258,6 +269,7 @@ src/
   app/                 interfaz en React
     lab/               paneles de Citripio Lab, cargados bajo demanda
     components/        barra superior, tarjetas, escenario, gráficos, registro, inspectores, diálogos
+  simple/              la app simple e instalable, en /prompt/
   ui/                  dibujo en canvas y traducciones
 scripts/
   scan-harness.mjs     escáner local del harness (Node, sin dependencias)
