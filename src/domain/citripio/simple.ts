@@ -43,13 +43,11 @@ export function simplePrompt(input: string, appLang: SpecLang): string {
   return `${out.join("\n\n")}\n`;
 }
 
-/** Joins dictated pieces. Chrome on Android sends each result with the earlier ones inside. */
-export function joinHeard(before: string, parts: readonly string[]): string {
-  const kept: string[] = [];
-  for (const part of parts.map((p) => p.trim()).filter(Boolean)) {
-    const last = kept.at(-1);
-    if (last && part.toLowerCase().startsWith(last.toLowerCase())) kept.pop();
-    kept.push(part);
-  }
-  return [before.trim(), ...kept].filter(Boolean).join(" ");
+/**
+ * Adds dictated pieces to the text. With `growing`, each piece repeats the earlier ones with its
+ * own corrections (Chrome on Android), so only the last one counts.
+ */
+export function joinHeard(before: string, pieces: readonly string[], growing = false): string {
+  const heard = pieces.map((x) => x.trim()).filter(Boolean);
+  return [before.trim(), ...(growing ? heard.slice(-1) : heard)].filter(Boolean).join(" ");
 }

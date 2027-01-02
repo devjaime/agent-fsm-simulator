@@ -16,10 +16,10 @@ export function SimpleApp() {
   const [lang, setLang] = useState(savedLang);
   const [text, setText] = useState("");
   const [prompt, setPrompt] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<"micBlocked" | "micFailed" | "copied" | "copyFailed" | null>(null);
   const [install, setInstall] = useState<InstallPrompt | null>(null);
   const t = STRINGS[lang];
-  const voice = useDictation(setText, (e) => setNotice(e === "blocked" ? t.micBlocked : t.micFailed));
+  const voice = useDictation(setText, (e) => setNotice(e === "blocked" ? "micBlocked" : "micFailed"));
   const title = useRef<HTMLHeadingElement>(null);
   const output = useRef<HTMLPreElement>(null);
   const moved = useRef(false);
@@ -50,16 +50,16 @@ export function SimpleApp() {
 
   const go = (next: string) => {
     voice.cancel();
-    setNotice("");
+    setNotice(null);
     setPrompt(next);
   };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(prompt);
-      setNotice(t.copied);
+      setNotice("copied");
     } catch {
       getSelection()?.selectAllChildren(output.current!);
-      setNotice(t.copyFailed);
+      setNotice("copyFailed");
     }
   };
   const made = simplePrompt(text, lang);
@@ -76,7 +76,6 @@ export function SimpleApp() {
             const next = lang === "es" ? "en" : "es";
             saveLang(next);
             setLang(next);
-            setNotice("");
           }}
         >
           {t.other}
@@ -89,7 +88,7 @@ export function SimpleApp() {
           {secret}
           <pre ref={output} id="prompt" tabIndex={0}>{prompt}</pre>
           <button id="copy" className="main" onClick={() => void copy()}>{t.copy}</button>
-          <p className="notice" role="status">{notice}</p>
+          <p className="notice" role="status">{notice && t[notice]}</p>
           <div className="row">
             <button onClick={() => go("")}>{t.edit}</button>
             <button onClick={() => { go(""); setText(""); }}>{t.again}</button>
@@ -105,7 +104,7 @@ export function SimpleApp() {
               <button
                 id="talk" className={voice.listening ? "talk on" : "talk"}
                 onClick={() => {
-                  setNotice("");
+                  setNotice(null);
                   if (voice.listening) voice.stop();
                   else voice.start(lang, text);
                 }}
@@ -121,7 +120,7 @@ export function SimpleApp() {
             <p className="small">{t.noVoice}</p>
           )}
           {secret}
-          <p className="notice" role="status">{notice}</p>
+          <p className="notice" role="status">{notice && t[notice]}</p>
           <button id="make" className="main" disabled={!made} onClick={() => go(made)}>{t.make}</button>
           {isIos() && !standalone() && <p className="small">{t.ios}</p>}
         </main>
