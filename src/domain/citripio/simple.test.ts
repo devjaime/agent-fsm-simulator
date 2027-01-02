@@ -41,7 +41,11 @@ describe("joinHeard", () => {
     expect(joinHeard("Quiero", ["planear un viaje", " a Chile "])).toBe("Quiero planear un viaje a Chile");
   });
 
-  it("does not repeat words when the browser sends growing results, as Chrome does on Android", () => {
-    expect(joinHeard("", ["quiero", "quiero planear", "quiero planear un viaje"])).toBe("quiero planear un viaje");
+  it("keeps a short word when the next piece starts with the same letters", () => {
+    expect(joinHeard("", ["no", "nosotros vamos"])).toBe("no nosotros vamos");
+  });
+
+  it("takes only the last result where each one replaces the earlier ones, even if it changes a word", () => {
+    expect(joinHeard("Hola", ["quiero", "quiero plan", "quiero planear un viaje", ""], true)).toBe("Hola quiero planear un viaje");
   });
 });
